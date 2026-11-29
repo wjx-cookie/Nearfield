@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>近场启动器</title>
+<title>Nearfield</title>
 <link rel="icon" id="appFav" href="data:,">
 <style>
 /* ==========================================================================
@@ -3168,7 +3168,7 @@ async function exportRunLog(){
   const dir=joinPath(APP.root,'Launcher','Exports');
   const file=joinPath(dir,'运行日志-'+stamp+'.log');
   const lines=runLogs();
-  const head=['近场启动器 运行日志 '+stamp,'实例：'+(RUN.instId||RUN.instName||'—'),
+  const head=['Nearfield 运行日志 '+stamp,'实例：'+(RUN.instId||RUN.instName||'—'),
     '进程：'+(RUN.pid||'已退出'),'行数：'+lines.length,'',''].join('\r\n');
   try{
     await Bridge.post('/api/fs/mkdir',{path:dir});
@@ -3444,7 +3444,7 @@ function renderSnaps(){
   const n=document.getElementById('snapCount');if(n)n.textContent=SNAP.items.length+' 份快照';
   renderSnapPath();
 }
-/* 默认落盘位置：启动器目录（桥 selftest 的 root，即 ...\Nearfield-Launcher\app）下的
+/* 默认落盘位置：启动器目录（桥 selftest 的 root，即 ...\nearfield\app）下的
    Launcher\Snapshots\<实例>\<世界>\<时间戳>\，清单 Snapshots.json。
    **不写进游戏目录的 saves\** —— 那会被游戏当成一个新存档，
    也正是用户括号里「不意味着把回滚放存在存档下」的意思。 */
@@ -6896,7 +6896,7 @@ const UPD={mode:'ask',cur:'',checked:'',last:'',manifest:null,busy:false,applied
 /* 严格白名单：只允许这 4 个运行时文件。start.bat 不在内 —— 批处理执行中
    替换自己会让后续行错乱，它的变更只能手动覆盖，界面如实写明。 */
 const UPD_ALLOW=/^app\/(index\.html|bridge\.ps1|README\.md|debug\.bat)$/;
-const UPD_DEFAULT='https://raw.githubusercontent.com/YOUR_NAME/Nearfield-Launcher/main/update.json';
+const UPD_DEFAULT='https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/update.json';
 function updMode(){return ['auto','ask','never'].indexOf(APP.ini.UpdateMode)>=0?APP.ini.UpdateMode:'ask';}
 function updUrl(){return String(APP.ini.UpdateUrl||UPD_DEFAULT).trim();}
 function updDir(){return joinPath(APP.root,'Launcher','Update');}

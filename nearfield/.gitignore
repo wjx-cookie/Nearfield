@@ -40,7 +40,7 @@ app/Inbox/
 *.png
 !app/Launcher/Skins/*.png
 
-# 开发时自己用的脚本，一个都不推
+# nearfield/ 是仓库根。开发时自己用的脚本，一个都不推
 _*.js
 _*.py
 _*.json

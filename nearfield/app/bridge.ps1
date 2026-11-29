@@ -1,6 +1,6 @@
 ﻿param([int]$Port = 29441)
 $ErrorActionPreference = 'Continue'
-$Build = '2026-11-29k'
+$Build = '2026-11-29l'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PortFile = Join-Path $Root 'port.txt'
 $LogFile = Join-Path $Root 'bridge.log'
@@ -226,7 +226,7 @@ public static class RemoteHttp {
             req.Timeout = 15000;
             req.ReadWriteTimeout = 15000;
             req.AllowAutoRedirect = true;
-            req.UserAgent = "NearfieldLauncher/1.0 (+MCIM mirror client)";
+            req.UserAgent = "Nearfield/1.0 (+MCIM mirror client)";
             // Web 侧把自定义头编码成 "name=value\n..." 放在 POST body 里，
             // 不拼进 URL，也不会出现在 rawPath / 日志中。
             if (!string.IsNullOrEmpty(hdrs)) {
@@ -644,7 +644,7 @@ public static class DownloadManager {
                     req.Timeout = 30000;
                     req.ReadWriteTimeout = 30000;
                     req.KeepAlive = false;
-                    req.UserAgent = string.IsNullOrEmpty(st.ua) ? "NearfieldLauncher/1.0 (+MCIM mirror client)" : st.ua;
+                    req.UserAgent = string.IsNullOrEmpty(st.ua) ? "Nearfield/1.0 (+MCIM mirror client)" : st.ua;
                     req.Headers.Add("Accept", "*/*");
                     if (!string.IsNullOrEmpty(st.key)) { try { req.Headers.Add("x-api-key", st.key); } catch { } }
                     st.reqs.Add(req);
@@ -689,7 +689,7 @@ public static class DownloadManager {
             var probe = (HttpWebRequest)WebRequest.Create(st.url);
             probe.Method = "GET";
             probe.AddRange(0, 0);
-            probe.UserAgent = string.IsNullOrEmpty(st.ua) ? "NearfieldLauncher/1.0 (+MCIM mirror client)" : st.ua;
+            probe.UserAgent = string.IsNullOrEmpty(st.ua) ? "Nearfield/1.0 (+MCIM mirror client)" : st.ua;
             if (!string.IsNullOrEmpty(st.key)) { try { probe.Headers.Add("x-api-key", st.key); } catch { } }
             probe.Timeout = 15000;
             probe.ReadWriteTimeout = 15000;
@@ -763,7 +763,7 @@ public static class DownloadManager {
                     var req = (HttpWebRequest)WebRequest.Create(u);
                     req.Method = "GET";
                     req.AddRange(start, end);
-                    req.UserAgent = string.IsNullOrEmpty(st.ua) ? "NearfieldLauncher/1.0 (+MCIM mirror client)" : st.ua;
+                    req.UserAgent = string.IsNullOrEmpty(st.ua) ? "Nearfield/1.0 (+MCIM mirror client)" : st.ua;
                     req.Timeout = 30000;
                     req.ReadWriteTimeout = 30000;
                     if (!string.IsNullOrEmpty(st.key)) { try { req.Headers.Add("x-api-key", st.key); } catch { } }
@@ -829,7 +829,7 @@ public static class NbtBridge {
         public int U2() { int hi = U1(); int lo = U1(); return (hi << 8) | lo; }
         public int I4() { int a = U1(); int b2 = U1(); int c = U1(); int d = U1();
             return (a << 24) | (b2 << 16) | (c << 8) | d; }
-        public long I8() { long v = 0; for (int i = 0; i < 8; i++) v = (v << 8) | U1(); return v; }
+        public long I8() { ulong v = 0; for (int i = 0; i < 8; i++) v = (v << 8) | (ulong)(uint)U1(); return (long)v; }
         public double F4() { byte[] t = new byte[4]; for (int i = 3; i >= 0; i--) t[i] = (byte)U1();
             return (double)BitConverter.ToSingle(t, 0); }
         public double F8() { byte[] t = new byte[8]; for (int i = 7; i >= 0; i--) t[i] = (byte)U1();
@@ -2222,8 +2222,14 @@ finally { $job['done'] = $true }
                 $sh = New-Object -ComObject WScript.Shell
                 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '启动器.lnk'
                 $sc = $sh.CreateShortcut($lnk)
-                $sc.TargetPath = Join-Path (Split-Path -Parent $Root) 'start.bat'
-                $sc.WorkingDirectory = (Split-Path -Parent $Root)
+                # start.bat 在仓库根外面一层；不硬编码层数，逐级往上找。
+                $exeRoot = Split-Path -Parent $Root
+                while ($exeRoot -and -not (Test-Path -LiteralPath (Join-Path $exeRoot 'start.bat'))) {
+                    $exeRoot = Split-Path -Parent $exeRoot
+                }
+                if (-not $exeRoot) { $exeRoot = Split-Path -Parent $Root }
+                $sc.TargetPath = Join-Path $exeRoot 'start.bat'
+                $sc.WorkingDirectory = $exeRoot
                 $sc.IconLocation = "$ip,0"
                 $sc.Save()
                 $script:iconShortcut = $lnk
@@ -2289,7 +2295,7 @@ finally { $job['done'] = $true }
                     if ([string]$f.sha1 -and $hash -ne ([string]$f.sha1).ToLower()) {
                         return (Json @{ ok = $false; error = ('sha1 不符，已拒绝: ' + $rel) })
                     }
-                    $dst = Join-Path $Root ($rel -replace '/', '\')
+                    $dst = Join-Path (Split-Path -Parent $Root) ($rel -replace '/', '\')
                     $old = ''
                     if (Test-Path -LiteralPath $dst) {
                         $old = (Get-FileHash -LiteralPath $dst -Algorithm SHA1).Hash.ToLower()
@@ -2329,7 +2335,7 @@ finally { $job['done'] = $true }
                 $lines = @('@echo off')
                 Get-ChildItem -LiteralPath $dir.FullName -Recurse -File | ForEach-Object {
                     $rel = $_.FullName.Substring($dir.FullName.Length + 1)
-                    $dst = Join-Path $Root $rel
+                    $dst = Join-Path (Split-Path -Parent $Root) $rel
                     $lines += ('move /y "' + $_.FullName + '" "' + $dst + '" >nul')
                 }
                 [IO.File]::WriteAllText((Join-Path $upd 'apply.bat'),
@@ -2350,11 +2356,15 @@ finally { $job['done'] = $true }
                 }
                 # detached helper：等旧桥端口释放 -> 关掉旧 --app 窗口 ->
                 # 重跑 start.bat（它会在起桥前 call apply.bat 完成替换）。
-                # 纯 ASCII，路径不硬编码，全靠脚本自身位置往上两级找根目录。
+                # 纯 ASCII，路径不硬编码，从自身位置逐级往上找 start.bat。
                 $rp = Join-Path $upd 'restart.ps1'
                 $ps = @(
                     '$here = Split-Path -Parent $MyInvocation.MyCommand.Path',
-                    '$root = Split-Path -Parent (Split-Path -Parent $here)',
+                    '$root = $here',
+                    'for ($i = 0; $i -lt 6; $i++) {',
+                    '  $root = Split-Path -Parent $root',
+                    '  if (Test-Path -LiteralPath (Join-Path $root "start.bat")) { break }',
+                    '}',
                     'for ($i = 0; $i -lt 40; $i++) {',
                     '  $busy = $false',
                     '  try {',
@@ -2385,7 +2395,7 @@ finally { $job['done'] = $true }
         '^/api/shortcut' {
             try {
                 $desk = [Environment]::GetFolderPath('Desktop')
-                $f = Join-Path $desk 'Nearfield Launcher.url'
+                $f = Join-Path $desk 'Nearfield.url'
                 $u = 'file:///' + (([string]$o.url) -replace '\\', '/')
                 [IO.File]::WriteAllText($f, "[InternetShortcut]`r`nURL=$u`r`n", [Text.Encoding]::ASCII)
                 return (Json @{ ok = $true; path = $f })
@@ -2493,7 +2503,7 @@ for ($try = 0; $try -lt 20; $try++) {
 if (-not $server) { W 'no available port'; exit 1 }
 $script:port = $server.Port
 [IO.File]::WriteAllText($PortFile, [string]$server.Port, [Text.UTF8Encoding]::new($false))
-W ("Nearfield Launcher Bridge {0}  http://127.0.0.1:{1}" -f $Build, $server.Port)
+W ("Nearfield Bridge {0}  http://127.0.0.1:{1}" -f $Build, $server.Port)
 W "root $Root"
 W "exit idle 90s / bye 12s"
 
@@ -2639,7 +2649,7 @@ if ($script:trayOn) {
         $miOpen = $cm.Items.Add('打开启动器')
         $miQuit = $cm.Items.Add('退出本地桥')
         $script:tray.ContextMenuStrip = $cm
-        $script:trayOpenTarget = Join-Path $Root 'app\index.html'
+        $script:trayOpenTarget = Join-Path $Root 'index.html'
         $miOpen.add_Click({ try { Start-Process $script:trayOpenTarget } catch { } })
         $miQuit.add_Click({ $script:trayQuit = $true })
         $script:tray.add_DoubleClick({ try { Start-Process $script:trayOpenTarget } catch { } })

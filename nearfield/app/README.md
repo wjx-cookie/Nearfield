@@ -1,10 +1,10 @@
-# 近场启动器 · 使用说明
+# Nearfield · 使用说明
 
-项目首页在根目录 `README.md`，几十轮改动的流水账在 `docs/开发记录.md`，这里只写怎么用。项目叫「近场启动器」，英文 Nearfield Launcher。
+项目首页在上一级 `README.md`，这里只写怎么用。项目叫 Nearfield，仓库 https://github.com/wjx-cookie/Nearfield。
 
 ## 启动与覆盖
 
-双击 `start.bat`：先起本地桥，再用 Edge / Chrome 的 `--app` 打开独立窗口。桥没起来就双击 `debug.bat`，把红字贴出来。
+双击外层的 `start.bat`：先起本地桥，再用 Edge / Chrome 的 `--app` 打开独立窗口。桥没起来就双击 `app/debug.bat`，把红字贴出来。
 
 覆盖更新分两种情况：
 
