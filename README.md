@@ -46,8 +46,7 @@
 
 ## 仓库里有什么
 
-`nearfield/app/` 是全部运行时代码（`index.html` + `bridge.ps1` + `debug.bat`），外层 `start.bat` 是入口；`app/Launcher/Setup.ini` 是默认配置，`Skins/` 是离线默认皮肤；`nearfield/` 根上是 README、LICENSE、`.gitignore`、issue 模板。离线预览页、逐轮开发记录、验证脚本都是开发时自己用的，**不进包也不进仓库**。
-
+`nearfield/app/` 是全部运行时代码（`index.html` + `bridge.ps1` + `debug.bat`），外层 `start.bat` 是入口；`app/Launcher/Setup.ini` 是默认配置，`Skins/` 是离线默认皮肤；`nearfield/` 根上是 README、LICENSE、`.gitignore`、issue 模板。
 ## 东西都放哪儿
 
 全在 `app/Launcher/`，不上传也不进日志：`Setup.ini`、`Chat.json`、`LinkPairs.json`、`Tasks.json`、`Inbox/` 这些。聊天和传文件是直连、明文，口令每次现取不存盘，请只在可信局域网或自己组的虚拟网里用。
