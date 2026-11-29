@@ -4,14 +4,14 @@
 
 ## 启动与覆盖
 
-双击根目录的 `start.bat`：先起本地桥，再用 Edge / Chrome 的 `--app` 打开独立窗口。桥没起来就双击 `app/debug.bat`，把红字贴出来。
+双击根目录的 `start.bat`：先起本地桥，再用 Edge / Chrome 的 `--app` 打开独立窗口。桥没起来就双击 `nearfield/debug.bat`，把红字贴出来。
 
 覆盖更新分两种情况：
 
 - **改了桥的版本**：先关旧桥窗口（托盘右键「退出本地桥」也行）→ 覆盖本目录文件 → 重开 `start.bat`，`debug.bat` 显示新 build 号才算换上。
 - **只改网页的版本**：刷新一下就行。
 
-覆盖升级时别动 `app/Launcher/`，游戏目录、账号、设置就都还在。
+覆盖升级时别动 `nearfield/Launcher/`，游戏目录、账号、设置就都还在。
 
 启动时 `127.0.0.1:29441` 被外部解析服务报「资源解析服务请求失败」是预期现象——那是本机桥地址，外面读不到，不用处理。老版本没有更新功能，第一次还得手动覆盖一次；之后交给设置里的三档更新。
 
@@ -28,9 +28,9 @@ start.bat）或**稍后手动重启**。底部三个按钮（稍后 / 取消 / �
 聊天、配对、收件箱都不碰。差异文件先落 stage，`start.bat` 下次启动才 move
 到位，所以更新完要重开一次 start.bat（点「立即重启」自动完成这一步）。
 
-更新源填仓库 `update.json` 的 raw 地址（默认那串里的 `YOUR_NAME` 得换成你的
-用户名）。仓库没推之前检查会如实报连不上。`path` 只允许 `app/index.html`、
-`app/bridge.ps1`、`app/README.md`、`app/debug.bat` 四个；`start.bat` 不在清单里。
+更新源默认填 https://github.com/wjx-cookie/Nearfield 仓库根 `update.json` 的 raw 地址。仓库还没推、或你
+换了仓库名，检查会如实报连不上。`path` 只允许 `nearfield/index.html`、
+`nearfield/bridge.ps1`、`nearfield/README.md`、`nearfield/debug.bat` 四个；`start.bat` 不在清单里。
 
 ## 页面都在哪
 
@@ -67,8 +67,15 @@ start.bat）或**稍后手动重启**。底部三个按钮（稍后 / 取消 / �
 - 同名文件自动加 `(2)`，不静默覆盖；收件目录可自选，写进 ini
 - 失败不清掉你的选择；断点续传按「文件名 + 大小 + 内容指纹」认半成品
 - 不解析 jar 内部依赖、不写回 `level.dat`、不自动装 Fabric / Forge 本体
-- 云存档、微软登录、自动更新、主题、整机配置导出导入：不做
+- 云存档、微软登录、主题、整机配置导出导入：不做
 
 ## 数据文件
 
 全在 `Launcher/` 下，不上传：`Setup.ini`、`Accounts.json`、`Instances.json`、`Chat.json`、`ChatGroups.json`、`LinkPairs.json`、`LinkPeers.json`、`Tasks.json`、`ModInfo.json`、`Snapshots/`、`Inbox/`。聊天和传文件是直连明文，口令每次现取不存盘，请只在可信网络里用。
+
+
+## 游戏目录在哪
+
+默认在**解压根目录的 `.minecraft`**，也就是和 `start.bat` 同级，不在
+`nearfield/Launcher/` 里。根目录 `.gitignore` 已经忽略它，别把几个 GB 的
+存档提交到仓库。想换位置：设置 → 启动设置 → 游戏目录。

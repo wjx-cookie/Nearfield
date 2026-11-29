@@ -1,15 +1,18 @@
+# 默认游戏目录在解压根，可能几个 GB，绝不入库
+.minecraft/
+
 # 本机状态 / 凭据（绝不入库）
 Setup.ini
-app/Setup.ini
+nearfield/Setup.ini
 Launcher/
-app/Launcher/*
+nearfield/Launcher/*
 # 例外：内置默认皮肤与默认配置要入库，clone 下来直接能跑。
-# app/Launcher/Setup.ini 是干净的默认空值；改过之后别提交它。
-!app/Launcher/
-!app/Launcher/Skins/
-!app/Launcher/Skins/*.png
-!app/Launcher/Setup.ini.example
-!app/Launcher/Setup.ini
+# nearfield/Launcher/Setup.ini 是干净的默认空值；改过之后别提交它。
+!nearfield/Launcher/
+!nearfield/Launcher/Skins/
+!nearfield/Launcher/Skins/*.png
+!nearfield/Launcher/Setup.ini.example
+!nearfield/Launcher/Setup.ini
 # 具体点名，防止单独提交某一个状态文件
 Chat.json
 ChatGroups.json
@@ -21,24 +24,24 @@ P2PNotes.json
 P2PHistory.json
 Guides.json
 port.txt
-app/port.txt
+nearfield/port.txt
 bridge.log
-app/bridge.log
+nearfield/bridge.log
 debug.log
-app/debug.log
+nearfield/debug.log
 *.log
 
 # 半成品与收件箱
 *.part
 Inbox/
-app/Inbox/
+nearfield/Inbox/
 
 # 生成物 / 打包产物
 *.zip
 覆盖修复包_*/
 启动器预览.html
 *.png
-!app/Launcher/Skins/*.png
+!nearfield/Launcher/Skins/*.png
 
 # 解压根就是仓库根；开发时自己用的脚本，一个都不推
 _*.js

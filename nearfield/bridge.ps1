@@ -1,6 +1,6 @@
 ﻿param([int]$Port = 29441)
 $ErrorActionPreference = 'Continue'
-$Build = '2026-11-29l'
+$Build = '2026-11-29m'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PortFile = Join-Path $Root 'port.txt'
 $LogFile = Join-Path $Root 'bridge.log'
@@ -1769,15 +1769,9 @@ function Dispatch([string]$rawPath, [string]$body) {
             return (Json @{ ok = $true; inbox = $script:p2pInbox; items = @($items) })
         }
         '^/api/selftest' {
-            # First run: remember the user's existing .minecraft so they never have to type it again.
-            $mcDefault = ''
-            try {
-                $ad = [Environment]::GetFolderPath('ApplicationData')
-                if ($ad) {
-                    $p = Join-Path $ad '.minecraft'
-                    if (Test-Path -LiteralPath $p) { $mcDefault = $p }
-                }
-            } catch { }
+            # 默认游戏目录 = 解压根下的 .minecraft，与 start.bat 同级。
+            # 不再自动指向 %APPDATA%\.minecraft；想沿用官方启动器存档，在设置里手动改。
+            $mcDefault = Join-Path (Split-Path -Parent $Root) '.minecraft'
             $memMB = 0
             try { $memMB = [int]((Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory / 1MB) } catch { }
             return (Json @{ ok = $true; build = $Build; port = $script:port; platform = 'windows';
@@ -2276,7 +2270,7 @@ finally { $job['done'] = $true }
             try {
                 # 严格白名单：运行时文件只允许这 4 个；start.bat 执行中不能换自己，
                 # Setup.ini / Launcher 状态 / Inbox 永远不在可写清单里。
-                $allow = '^app/(index\.html|bridge\.ps1|README\.md|debug\.bat)$'
+                $allow = '^nearfield/(index\.html|bridge\.ps1|README\.md|debug\.bat)$'
                 $upd = Join-Path $Root 'Launcher\Update'
                 $stage = Join-Path $upd 'stage'
                 $bak = Join-Path $upd ('backup\' + [string]$o.build)
@@ -2377,7 +2371,7 @@ finally { $job['done'] = $true }
                     '}',
                     'try {',
                     '  Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |',
-                    '    Where-Object { $_.CommandLine -like "*--app=*/app/index.html*" } |',
+                    '    Where-Object { $_.CommandLine -like "*--app=*/nearfield/index.html*" } |',
                     '    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }',
                     '} catch { }',
                     'Start-Process -FilePath (Join-Path $root "start.bat") -WorkingDirectory $root -WindowStyle Minimized',

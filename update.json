@@ -1,0 +1,36 @@
+{
+  "build": "2026-11-29m",
+  "version": "1.0.0",
+  "minBuild": "2026-11-29l",
+  "changelog": [
+    "根目录 .minecraft 默认",
+    "运行时目录改名 nearfield",
+    "修 CS0675 编译错误"
+  ],
+  "files": [
+    {
+      "path": "nearfield/index.html",
+      "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/index.html",
+      "sha1": "742acab5c20860e45a69f4de1e418e272392bda2",
+      "size": 582625
+    },
+    {
+      "path": "nearfield/bridge.ps1",
+      "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/bridge.ps1",
+      "sha1": "3091a462d672fba2a36f347a96f99c6c5978e726",
+      "size": 140357
+    },
+    {
+      "path": "nearfield/README.md",
+      "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/README.md",
+      "sha1": "9e353b7bf13e9f488e10fff8bf04a3097210aa01",
+      "size": 5159
+    },
+    {
+      "path": "nearfield/debug.bat",
+      "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/debug.bat",
+      "sha1": "6304a88614e9618d93fb72d1d96b80a635e39eef",
+      "size": 666
+    }
+  ]
+}

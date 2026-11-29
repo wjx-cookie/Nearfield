@@ -1,6 +1,6 @@
 @echo off
 @REM Nearfield - https://github.com/wjx-cookie/Nearfield
-@REM MIT; see LICENSE in the repo root (one level up from app\).
+@REM MIT; see LICENSE in the repo root (one level up from nearfield\).
 cd /d "%~dp0"
 chcp 65001 >nul 2>&1
 echo ============================================

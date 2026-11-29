@@ -2207,6 +2207,7 @@ document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeDlg();}
    Minecraft/Library/Core.cs（McJsonRuleCheck L22-48）、LobbyState.cs
    ====================================================================== */
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function upDir(p){return String(p||'').replace(/[\\\/][^\\\/]+$/,'');}
 function joinPath(){return Array.prototype.slice.call(arguments).filter(Boolean).join('\\');}
 function fmtSize(n){n=+n||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB';}
 function parseIni(t){
@@ -2258,7 +2259,9 @@ const APP={
     })();
     try{await this._inflight;}finally{this._inflight=null;}
   },
-  get gameDir(){return this.ini['LaunchGameDir']||this.ini['Launch.GameDir']||joinPath(this.root,'Launcher','.minecraft');}
+  /* 默认游戏目录在解压根（start.bat 同级）的 .minecraft，不在 nearfield\Launcher 里。
+     upDir 只截掉最后一段，避免把 '..' 留在显示给用户的路径里。 */
+  get gameDir(){return this.ini['LaunchGameDir']||this.ini['Launch.GameDir']||joinPath(upDir(this.root),'.minecraft');}
 };
 
 /* Core.cs L22-48：无 rules 返回 true；allow 命中置 true，disallow 命中置 false */
@@ -3444,7 +3447,7 @@ function renderSnaps(){
   const n=document.getElementById('snapCount');if(n)n.textContent=SNAP.items.length+' 份快照';
   renderSnapPath();
 }
-/* 默认落盘位置：启动器目录（桥 selftest 的 root，即 ...\Nearfield\app）下的
+/* 默认落盘位置：启动器目录（桥 selftest 的 root，即 ...\Nearfield\nearfield）下的
    Launcher\Snapshots\<实例>\<世界>\<时间戳>\，清单 Snapshots.json。
    **不写进游戏目录的 saves\** —— 那会被游戏当成一个新存档，
    也正是用户括号里「不意味着把回滚放存在存档下」的意思。 */
@@ -6895,7 +6898,7 @@ const UPD={mode:'ask',cur:'',checked:'',last:'',manifest:null,busy:false,applied
   pending:false,restarting:false};
 /* 严格白名单：只允许这 4 个运行时文件。start.bat 不在内 —— 批处理执行中
    替换自己会让后续行错乱，它的变更只能手动覆盖，界面如实写明。 */
-const UPD_ALLOW=/^app\/(index\.html|bridge\.ps1|README\.md|debug\.bat)$/;
+const UPD_ALLOW=/^nearfield\/(index\.html|bridge\.ps1|README\.md|debug\.bat)$/;
 const UPD_DEFAULT='https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/update.json';
 function updMode(){return ['auto','ask','never'].indexOf(APP.ini.UpdateMode)>=0?APP.ini.UpdateMode:'ask';}
 function updUrl(){return String(APP.ini.UpdateUrl||UPD_DEFAULT).trim();}
@@ -8921,9 +8924,9 @@ async function bootAfterWindow(){
     else if(i===24)showBoot('还在准备，请稍候…');
     await sleep(400);
   }
-  showBoot('本地服务未就绪 · 运行 app\\debug.bat 查看红字');
+  showBoot('本地服务未就绪 · 运行 nearfield\\debug.bat 查看红字');
   BOOT_READY=true; /* 到这里该让用户看见真实诊断了 */
-  try{toast('本地服务未就绪：运行 app\\debug.bat 或查看 app\\bridge.log','err');}catch(_){}
+  try{toast('本地服务未就绪：运行 nearfield\\debug.bat 或查看 nearfield\\bridge.log','err');}catch(_){}
 }
 /* 延迟一拍：先让 go('start') 把窗口完整画出来，再显示等待条。 */
 setupDrop();
