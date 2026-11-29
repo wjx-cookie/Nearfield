@@ -1,0 +1,55 @@
+# 本机状态 / 凭据（绝不入库）
+Setup.ini
+app/Setup.ini
+Launcher/
+app/Launcher/*
+# 例外：内置默认皮肤与默认配置要入库，clone 下来直接能跑。
+# app/Launcher/Setup.ini 是干净的默认空值；改过之后别提交它。
+!app/Launcher/
+!app/Launcher/Skins/
+!app/Launcher/Skins/*.png
+!app/Launcher/Setup.ini.example
+!app/Launcher/Setup.ini
+# 具体点名，防止单独提交某一个状态文件
+Chat.json
+ChatGroups.json
+LinkPairs.json
+LinkPeers.json
+Tasks.json
+ModInfo.json
+P2PNotes.json
+P2PHistory.json
+Guides.json
+port.txt
+app/port.txt
+bridge.log
+app/bridge.log
+debug.log
+app/debug.log
+*.log
+
+# 半成品与收件箱
+*.part
+Inbox/
+app/Inbox/
+
+# 生成物 / 打包产物
+*.zip
+覆盖修复包_*/
+启动器预览.html
+*.png
+!app/Launcher/Skins/*.png
+
+# 开发时自己用的脚本，一个都不推
+_*.js
+_*.py
+_*.json
+shot_*.js
+_dbg_*.js
+tests/
+# 例外：tests 目录整个不入库（验证脚本是本地开发资产）
+
+# 系统
+Thumbs.db
+Desktop.ini
+.DS_Store
