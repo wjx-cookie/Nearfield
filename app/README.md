@@ -4,7 +4,7 @@
 
 ## 启动与覆盖
 
-双击外层的 `start.bat`：先起本地桥，再用 Edge / Chrome 的 `--app` 打开独立窗口。桥没起来就双击 `app/debug.bat`，把红字贴出来。
+双击根目录的 `start.bat`：先起本地桥，再用 Edge / Chrome 的 `--app` 打开独立窗口。桥没起来就双击 `app/debug.bat`，把红字贴出来。
 
 覆盖更新分两种情况：
 
