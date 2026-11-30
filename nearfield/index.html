@@ -488,6 +488,24 @@ details.crashmore .logbox{max-height:320px}
 .dlg h3{margin:0 0 8px;font-size:16px}
 .dlg p{margin:0 0 18px;color:var(--ink2);line-height:1.7;font-size:12.5px}
 .dlg .row{justify-content:flex-end}
+/* 内置项目详情：宽弹窗 + 可滚动内容（参考成熟启动器的下载详情页） */
+.dlg.wide{width:min(760px,calc(100% - 40px))}
+.rrow>.ico img.rrowic{width:64px;height:64px;object-fit:contain;border-radius:var(--radius-md)}
+.rrow>.ico .icofb{font-size:22px;font-weight:800}
+.mdwrap{max-height:min(62vh,560px);overflow:auto;word-break:break-word}
+.mdhead{display:flex;gap:var(--gap-md);align-items:flex-start;margin-bottom:10px}
+.mdhead img.mdico{width:64px;height:64px;border-radius:12px;object-fit:contain;background:var(--surface-2);flex:none}
+.mdhead .mdfb{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;
+  font-size:24px;font-weight:800;color:var(--brand-d);background:var(--color-button-bg);flex:none}
+.mdhead .mdmeta{min-width:0;flex:1;line-height:1.6}
+.mdhead .mdmeta b{font-size:15px;word-break:break-word}
+.mdshots{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.mdshots img{width:132px;height:78px;object-fit:cover;border-radius:8px;background:var(--surface-2)}
+.mddesc{white-space:pre-wrap;word-break:break-word;color:var(--ink2);font-size:12.5px;line-height:1.65;
+  max-height:190px;overflow:auto;background:var(--surface-2);padding:10px;border-radius:8px;margin:8px 0 12px}
+.mdvers .li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mdvers .li .tx{flex:1;min-width:0}
+.mdvers .li .tx b{font-size:12.5px;word-break:break-all}
 
 /* 说明 / 清单页 */
 .doc{max-width:940px;margin:0 auto;line-height:1.8}
@@ -763,9 +781,58 @@ td.n{color:var(--danger);font-weight:700;width:52px}
 .lpauto.on{outline:2px solid var(--brand);outline-offset:1px}
 /* layout.vue L280-296：结果区 loading / offline / no results 三态，统一是卡片式区块 */
 .empty{padding:18px 16px;text-align:center;color:var(--color-secondary);font-size:var(--font-size-xs)}
-/* 「快照与回滚」是「存档」卡内部的子区块，不再与存档卡平级。
-   低饱和浅底 + 顶部细线，只表达从属关系，不新增一张大卡。 */
-.snap-sub{border-top:1px solid var(--line2);background:linear-gradient(180deg,var(--surface-2),transparent 120px);
+/* 存档详情：选中存档后在列表正下方展开一块只读信息卡，嵌在存档 bd 内、
+   列表与快照子块之间。数据全是本机 level.dat / 目录体积，不联网不写存档。 */
+.world-detail{margin:0 var(--gap-lg) var(--gap-lg);padding:var(--gap-md);
+  border:1px solid var(--line2);border-left:3px solid var(--brand);border-radius:0 8px 8px 0;
+  background:var(--surface-2);font-size:var(--font-size-xs);line-height:1.7}
+.world-detail .wdhd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.world-detail .wdhd b{font-size:var(--font-size-sm);color:var(--color-contrast);word-break:break-all}
+.world-detail .wdhd .sp{flex:1}
+.world-detail .wdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px}
+.world-detail .wdgrid span{color:var(--ink3)}
+.world-detail .wdpath{word-break:break-all;color:var(--ink3);margin:8px 0}
+.world-detail .wdpath code{font-family:Consolas,monospace;color:var(--color-contrast);
+  background:var(--color-button-bg);border-radius:3px;padding:1px 5px}
+.world-detail .wdacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* ---- 模组列表：对齐 CE PageInstanceCompResourceViewModel 的工具条 / 多选 / 行 ---- */
+.modtool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:9px var(--gap-lg)!important;border-bottom:1px solid var(--line2)}
+.modtool .q{flex:1 1 170px;min-width:130px}
+.modtool .inp{flex:0 0 auto;min-width:96px}
+.modtool .mtlabel{display:flex;align-items:center;gap:6px;font-size:var(--font-size-xs);
+  color:var(--ink3);white-space:nowrap}
+.modtool input[type=checkbox]{accent-color:var(--color-primary,#5b8def)}
+.modbulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:8px var(--gap-lg)!important;background:var(--surface-2);
+  border-bottom:1px solid var(--line2);font-size:var(--font-size-xs)}
+.modbulk .sp{flex:1}
+.li.modrow{gap:8px;flex-wrap:wrap}
+.li.modrow .mcheck{flex:0 0 auto;margin-right:2px}
+.li.modrow .mcheck input{accent-color:var(--color-primary,#5b8def)}
+.li.modrow .ico{position:relative}
+.li.modrow .mstate{position:absolute;right:-6px;bottom:-5px;font-size:11px;
+  background:var(--surface-3);border:1px solid var(--line2);border-radius:8px;padding:0 4px}
+.li.mod-off .tx b{text-decoration:line-through;opacity:.62}
+.li.modrow .tx{min-width:0;flex:1 1 220px}
+.modtags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.modtags .tag{font-size:10px;padding:1px 6px;line-height:1.5}
+.modacts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.modacts .btn{padding:2px 8px;font-size:11px}
+.modcrumb{display:flex;align-items:center;gap:6px;padding:6px var(--gap-lg)!important;
+  border-bottom:1px solid var(--line2);font-size:var(--font-size-xs);color:var(--ink3)}
+.world-detail .wdedit{margin-top:10px;padding:10px;border-top:1px solid var(--line2)}
+.world-detail .wdform{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px}
+.world-detail .wdf{display:flex;align-items:center;gap:6px;min-width:0}
+.world-detail .wdf>span{width:62px;flex:0 0 62px;color:var(--ink3)}
+.world-detail .wdf .inp{flex:1;min-width:90px}
+.world-detail .wdf input[type=checkbox]{flex:0 0 auto;accent-color:var(--color-primary,#5b8def)}
+/* 「快照与回滚」是「存档」bd 内部的子块：外层留缩进 + 一条竖引导线，
+   内层带边框和左侧强调线，DOM 与视觉都表达从属，不再与存档列表并列。 */
+.snap-nest{padding:0 var(--gap-lg) var(--gap-lg);border-left:2px solid var(--line2);
+  margin-left:var(--gap-lg)}
+.snap-sub{border:1px solid var(--line2);border-left:3px solid var(--brand);
+  border-radius:0 8px 8px 0;background:linear-gradient(180deg,var(--surface-2),transparent 120px);
   padding:var(--gap-lg)!important}
 .snap-sub-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .snap-sub-hd b{font-size:var(--font-size-md);font-weight:800;color:var(--color-contrast)}
@@ -1341,6 +1408,22 @@ function navFlat(g){return g.sections?g.sections.reduce((a,s)=>a.concat(s.items)
 /* 当前游戏实例：CE ResolveInstance() / PageRoute(InstanceSetup, subPage, McInstance)。
    所有资源子页共享这同一个实例参数；isolate 对应 McInstance.PathIndie。 */
 const GINST={id:'',isolate:true};
+/* 资源子页门控：没选实例时照旧显示「未选实例」提示；选中了纯净原版实例
+   就不给进模组管理（成熟启动器对无加载器实例同样隐藏模组管理页）。 */
+function instHasLoader(){
+  const id=gameInstId();if(!id)return true;
+  const i=INSTANCES.find(x=>x.id===id);if(!i)return true;
+  const l=String(i.loader||'').toLowerCase();
+  return !!(l&&!/纯净|vanilla|none|原版/.test(l));
+}
+function noLoaderView(){
+  return '<div class="vhead"><h2>模组</h2><p>这个实例没有模组加载器</p></div>'+
+    '<div class="card"><div class="bd"><div class="empty-res">'+
+    '<b>模组管理不可用</b>当前实例是纯净原版，没有 Fabric / Forge / Quilt / NeoForge。'+
+    '装好加载器后这里会自动出现。<div style="margin-top:10px">'+
+    '<button class="btn pri sm" onclick="go(\'install\')">去安装加载器</button> '+
+    '<button class="btn sm" onclick="go(\'instances\')">返回实例列表</button></div></div></div></div>';
+}
 function gameInstId(){
   // CE ResolveInstance(): CurrentInstance 优先，不因列表刷新而丢失
   if(GINST.id)return GINST.id;
@@ -2012,7 +2095,7 @@ function paintSearch(){
       +(r.src?`<span class="rtag">${esc(r.src)}</span>`:'')
       +(resInstalled(r)?'<span class="rtag inst" title="当前目标目录里已有同名或同项目文件，仅供参考">已安装</span>':'');
     return `<article class="rrow ${ok?'':'dim'}">
-      <div class="ico">${esc(r.n[0])}</div>
+      <div class="ico">${resIconHtml(r)}</div>
       <div class="tx"><b>${esc(r.n)}</b>
         <div class="sum">${esc(r.d)}${ok?'':' · '+why}</div></div>
       <div class="acts">
@@ -2060,6 +2143,10 @@ function paintStartAccount(){
 function go(k){
   /* 离开任何页都停掉聊天轮询，进 chat 由 chatBoot 重新起。 */
   chatStopPoll();
+  if(k==='gMods'&&!instHasLoader()){
+    toast('这个实例没有模组加载器，模组管理不可用；先去「安装版本」装 Fabric / Forge','warn');
+    k='instances';
+  }
   cur=k;
   if(k==='tools')cdLoad();
   paintNav(k);
@@ -2135,13 +2222,14 @@ function paintNav(k){
   const RESOURCE_SUB={'gMods':1,'gPacks':1,'gSaves':1,'servers':1};
   if(g.sections){
     html=g.sections.map((s,si)=>`<span class="nav-sec">${s.sec}</span>`+
-      s.items.map(it=>navBtn(it,k,noInst&&!!RESOURCE_SUB[it[0]])).join('')).join('');
+      s.items.filter(it=>!(it[0]==='gMods'&&!instHasLoader()))
+        .map(it=>navBtn(it,k,noInst&&!!RESOURCE_SUB[it[0]])).join('')).join('');
   }else html=g.items.map(it=>navBtn(it,k)).join('');
   sub.innerHTML=html;
   document.querySelectorAll('#subnav .nav-i:not(:disabled)').forEach(b=>b.onclick=()=>go(b.dataset.k));
 }
 function setGameInst(id){GINST.id=id||'';if(id)START.id=id;
-  go(id?(cur==='instances'?'gMods':cur):'instances');}
+  go(id?(cur==='instances'?(instHasLoader()?'gMods':'instances'):cur):'instances');}
 function setIsolate(v){GINST.isolate=!!v;go(cur);}
 async function openInstDir(){
   const p=await contentRoot();
@@ -2177,6 +2265,7 @@ function askCancel(){confirmDlg('取消任务','确定取消这个下载任务�
   ()=>toast('任务已取消','ok'));}
 function dlgConfirm(){const f=DLG_ACTION;DLG_CANCEL=null;hideDlg();if(f)f();resetDlg();}
 function hideDlg(){
+  const wd=document.querySelector('#mask .dlg');if(wd)wd.classList.remove('wide');
   /* 重启弹窗临时插进底部行的第三颗按钮，关框时连同行内样式一起撤掉，
      别的弹窗不会多出一个「稍后手动重启」。 */
   const b=document.getElementById('updLaterBtn');
@@ -3487,7 +3576,7 @@ function toggleSnapSection(){
   if(!body||!btn)return;
   const wasFolded=body.style.display==='none';
   body.style.display=wasFolded?'':'none';
-  if(sub)sub.className=wasFolded?'bd snap-sub':'bd snap-sub folded';
+  if(sub)sub.className=wasFolded?'snap-sub':'snap-sub folded';
   btn.textContent=wasFolded?'收起':'展开';
   btn.setAttribute('aria-expanded',wasFolded?'true':'false');
   setIniSoon('SnapSectionCollapsed',wasFolded?'0':'1');
@@ -4183,11 +4272,99 @@ async function loadModrinth(){
   paintSearch();
 }
 let RES_LOADED=false;
-function openModDetail(slug){
+/* ---------- 内置项目详情（参考成熟启动器的下载详情页） ----------
+   以前「详情」直接把人扔进外部浏览器。现在在启动器内展示项目信息、截图、
+   版本列表，每行可直接下载；外链只留一个次要按钮。数据仍走已有 Bridge.http，
+   桥一个字节没改。描述按纯文本展示，不渲染 Markdown（避免注入）。 */
+let DETAIL={slug:'',r:null,title:'',icon:'',body:'',dl:'',src:'',shots:[],files:[],loading:false,url:''};
+function detailBrowser(){
+  const r=DETAIL.r;if(!r)return;
+  openLink(r.cf?'https://www.curseforge.com/minecraft/mc-mods/'+encodeURIComponent(r.slug)
+    :'https://modrinth.com/mod/'+encodeURIComponent(r.project_id));
+}
+function detailIconHtml(){
+  const u=resIconUrl(DETAIL.icon),ini=esc(String(DETAIL.title||'?').slice(0,1)||'?');
+  return u?'<img class="mdico" src="'+esc(u)+'" alt="" onerror="this.style.display=\'none\'">'
+    :'<div class="mdfb">'+ini+'</div>';
+}
+function detailBodyHtml(){
+  return '<div class="mdwrap" id="mdWrap"><div class="tiny">正在读取项目详情…</div></div>';
+}
+function detailPaint(){
+  const box=document.getElementById('mdWrap');if(!box)return;
+  const d=DETAIL;
+  const shots=(d.shots||[]).map(u=>{const v=resIconUrl(u);
+    return v?'<img src="'+esc(v)+'" alt="" onerror="this.style.display=\'none\'">':'';}).join('');
+  const vers=(d.files||[]).length?d.files.slice(0,20).map((f,i)=>
+    '<div class="li"><div class="ico">↓</div><div class="tx"><b>'+esc(f.name)+'</b>'+
+    '<small>'+esc([f.ver,f.loaders,f.size?fmtSize(f.size):'',f.date].filter(Boolean).join(' · ') || '版本文件')+'</small></div>'+
+    '<button class="btn sm" onclick="detailDownload('+i+')">下载</button></div>').join('')
+    :'<div class="empty-res"><b>没有读到版本文件</b>可能是作者未允许第三方下载，用下面的浏览器按钮去项目页看</div>';
+  box.innerHTML='<div class="mdhead">'+detailIconHtml()+
+    '<div class="mdmeta"><b>'+esc(d.title)+'</b><div class="tiny">'+esc(d.src)+' · '+esc(d.dl||'—')+' 下载</div>'+
+    '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="detailBrowser()">在浏览器打开</button></div>'+
+    '</div></div>'+
+    (shots?'<div class="mdshots">'+shots+'</div>':'')+
+    '<div class="mddesc">'+esc(String(d.body||'（这个项目没有简介）').slice(0,6000))+'</div>'+
+    '<div class="field"><label>版本文件</label></div>'+
+    '<div class="list mdvers" style="border:1px solid var(--line2);border-radius:8px">'+vers+'</div>';
+}
+async function detailLoad(r){
+  try{
+    if(r.cf){
+      const pr=await Bridge.http(cfApiBase()+'/mods/'+encodeURIComponent(r.cfId||r.project_id),'GET','',cfHeaders());
+      const d=(pr.status===200?JSON.parse(pr.body||'{}'):{}).data||{};
+      DETAIL.title=d.name||r.n;DETAIL.icon=(d.logo&&d.logo.url)||r.icon||'';
+      DETAIL.body=d.summary||'（这个项目没有简介）';
+      DETAIL.dl=String(d.downloadCount||r.dl||'');
+      DETAIL.shots=(d.screenshots||[]).slice(0,4).map(x=>x&&x.url).filter(Boolean);
+      const fr=await Bridge.http(cfApiBase()+'/mods/'+encodeURIComponent(r.cfId||r.project_id)+'/files?pageSize=20','GET','',cfHeaders());
+      const fa=fr.status===200?((JSON.parse(fr.body||'{}').data)||[]):[];
+      DETAIL.files=fa.map(f=>({name:f.fileName||'',url:f.downloadUrl||'',
+        ver:(f.gameVersions||[]).slice(0,2).join(' / ')||'',loaders:'',
+        size:+(f.fileLength||0),date:String(f.fileDate||'').slice(0,10),
+        sha1:((f.hashes||[]).find(x=>x&&x.algo===1)||{}).value||'',
+        cfKey:SEARCH.source==='cf-official'})).filter(x=>x.name&&x.url);
+    }else{
+      const pr=await Bridge.http(resApiBase()+'/project/'+encodeURIComponent(r.project_id));
+      const d=pr.status===200?JSON.parse(pr.body||'{}'):{};
+      DETAIL.title=d.title||r.n;DETAIL.icon=d.icon_url||r.icon||'';
+      DETAIL.body=d.body||d.description||'（这个项目没有简介）';
+      DETAIL.dl=String(d.downloads||r.dl||'');
+      DETAIL.shots=(d.gallery||[]).slice(0,4).map(x=>x&&x.url).filter(Boolean);
+      const vr=await Bridge.http(resApiBase()+'/project/'+encodeURIComponent(r.project_id)+'/version');
+      const va=vr.status===200?(JSON.parse(vr.body||'[]')||[]):[];
+      DETAIL.files=va.slice(0,20).map(v=>{
+        const fsx=v.files||[],f=fsx.find(x=>x&&x.primary)||fsx[0]||{};
+        return {name:f.filename||'',url:f.url||'',
+          ver:(v.game_versions||[]).slice(0,2).join(' / ')||'',
+          loaders:(v.loaders||[]).slice(0,2).join(' / ')||'',
+          size:+(f.size||0),date:String(v.date_published||'').slice(0,10),
+          sha1:(f.hashes&&f.hashes.sha1)||'',cfKey:false};
+      }).filter(x=>x.name&&x.url);
+    }
+  }catch(e){DETAIL.body='详情读取失败：'+errText(e);}
+  DETAIL.loading=false;detailPaint();
+}
+async function detailDownload(i){
+  const f=DETAIL.files&&DETAIL.files[i];if(!f)return;
+  try{
+    const root=await downloadRoot(),sub=resSubDir(SEARCH.type);
+    const dest=joinPath(root,sub,f.name);
+    const t={id:'m'+Date.now(),name:DETAIL.title,kind:'mod',ver:'',state:'running',dest:dest,files:[{
+      label:f.name,url:resCdnUrl(f.url),sha1:f.sha1||'',path:dest,state:'wait',cfKey:!!f.cfKey}]};
+    TASKS.unshift(t);hideDlg();resetDlg();go('tasks');Launcher.runTask(t);
+    toast('已加入任务：'+f.name,'ok');
+  }catch(e){toast('下载失败：'+errText(e),'err');}
+}
+async function openModDetail(slug){
   const r=RES.find(x=>x.slug===slug||x.n===slug);
   if(!r||!r.project_id){toast('这是本地条目，没有在线详情');return;}
-  if(r.cf){Bridge.post('/api/browser',{url:'https://www.curseforge.com/minecraft/mc-mods/'+encodeURIComponent(r.slug)});return;}
-  Bridge.post('/api/browser',{url:'https://modrinth.com/mod/'+r.project_id});
+  DETAIL={slug:slug,r:r,title:r.n,icon:r.icon||'',body:'',dl:r.dl||'',
+    src:r.cf?'CurseForge':'Modrinth',shots:[],files:[],loading:true};
+  const dlg=document.querySelector('#mask .dlg');if(dlg)dlg.classList.add('wide');
+  confirmDlg(r.n,'','下载最新版',()=>downloadMod(slug),detailBodyHtml(),false,null);
+  await detailLoad(r);
 }
 async function downloadMod(slug){
   const r=RES.find(x=>x.slug===slug||x.n===slug);if(!r||!r.project_id){toast('这是本地条目，无法下载');return;}
@@ -5607,12 +5784,14 @@ async function importInstance(){
   try{c=await Bridge.post('/api/fs/copy',{src:src,dest:dest});}
   catch(e){toast('导入失败：'+errText(e),'err');return;}
   if(!c.ok){toast('导入失败：'+c.error,'err');return;}
-  let mc='',java=21;
+  let mc='',java=21,meta=null;
   try{
     const j=await Bridge.post('/api/fs/read',{path:joinPath(dest,name+'.json')});
-    if(j.ok){const v=JSON.parse(j.content||'{}');mc=String(v.id||'');
-      if(v.javaVersion&&v.javaVersion.majorVersion)java=+v.javaVersion.majorVersion||21;}
+    if(j.ok){const v=JSON.parse(j.content||'{}');
+      if(validVersionJson(v)){meta=v;mc=String(v.id||'');
+        if(v.javaVersion&&v.javaVersion.majorVersion)java=+v.javaVersion.majorVersion||21;}}
   }catch(e){}
+  if(!meta){toast('这个文件夹不是有效版本实例（缺少或读不到 '+name+'.json），没有登记','warn');return;}
   if(!INSTANCES.some(x=>x.id===name))INSTANCES.push({id:name,mc:mc,loader:'纯净原版',
     java:java,comp:'',rel:'',mem:(APP.ini.LaunchMemory||4096)+' MB',dir:dest});
   START.id=name;
@@ -5886,8 +6065,10 @@ function paintPreflight(){
     ${x.act?'<button class="btn sm" onclick="'+x.act+'">去处理</button>':''}</div>`).join('')
     :'<div class="empty-res"><b>正在检查…</b>读一下实例、Java、版本文件和模组清单</div>';
 }
+let _pfToken=0;
 async function runPreflight(){
   if(PREFLIGHT.busy)return;
+  const my=++_pfToken;
   PREFLIGHT.busy=true;PREFLIGHT.items=[];paintPreflight();
   const out=[];
   const add=(level,text,hint,act)=>out.push({level:level,text:text,hint:hint||'',act:act||''});
@@ -5938,6 +6119,8 @@ async function runPreflight(){
         snapTiming()==='none'?'退出游戏后不会留快照':'退出游戏后按保留策略留一份',"go('gSaves')");
     }
   }catch(e){add('err','检查没能跑完',errText(e),'');}
+  /* 期间又发起过新一轮检查：旧结果直接丢弃，不覆盖新状态。 */
+  if(my!==_pfToken)return out;
   PREFLIGHT.items=out;PREFLIGHT.busy=false;paintPreflight();
   return out;
 }
@@ -6015,6 +6198,29 @@ function resCdnUrl(u){
       if(s.indexOf(host)===0)return RES_MCIM_CDN+s.slice(host.length);
   }
   return s;
+}
+/* 项目图标：只放行 https / data:image；失败记进内存黑名单并回退首字母，
+   不落盘缓存。CF 的 forgecdn 图片浏览器带不了 x-api-key，一律走 MCIM 同域根。 */
+const ICON_FAIL=new Set();
+function resIconUrl(u){
+  const s=String(u||'').trim();if(!s||ICON_FAIL.has(s))return '';
+  let v=resCdnUrl(s);
+  if(v===s)for(const host of CF_CDN_HOSTS)
+    if(s.indexOf(host)===0){v=RES_MCIM_CDN+s.slice(host.length);break;}
+  return /^(https:\/\/|data:image\/)/i.test(v)?v:'';
+}
+function resIconFail(img){
+  const u=img.getAttribute('data-u')||img.getAttribute('src')||'';
+  if(u)ICON_FAIL.add(u);
+  img.style.display='none';
+  const fb=img.parentElement&&img.parentElement.querySelector('.icofb');
+  if(fb)fb.style.display='';
+}
+function resIconHtml(r){
+  const u=resIconUrl(r&&r.icon),ini=esc(String((r&&r.n)||'?').slice(0,1)||'?');
+  return u?('<img class="rrowic" data-u="'+esc(u)+'" src="'+esc(u)+'" alt="" onerror="resIconFail(this)">'+
+      '<span class="icofb" style="display:none">'+ini+'</span>')
+    :'<span class="icofb">'+ini+'</span>';
 }
 function resFacets(){
   const c=resScope(),f=[['project_type:'+resProjectType()]];
@@ -6325,6 +6531,55 @@ async function resSearchAll(reset){
 async function loadModrinth(){return resSearch(true);}
 
 /* ---------- 实例与文件夹 ---------- */
+/* 实例被发现时把它所在的游戏目录登记进 Folders.json：以前只在 APP.root 下扫
+   名字带 .minecraft 的目录，而默认游戏目录已经挪到根目录（APP.root 的父级），
+   永远扫不到。清单里少了它，实例页「设为游戏目录」就看不到当前这一个。 */
+async function registerGameFolder(root){
+  if(!APP.root||!root)return;
+  try{
+    const p=joinPath(APP.root,'Launcher','Folders.json');
+    const f=await Bridge.post('/api/fs/read',{path:p});
+    let a=[];try{a=f&&f.ok?JSON.parse(f.content||'[]'):[];}catch(e){a=[];}
+    if(!Array.isArray(a))a=[];
+    const name=String(root).split('\\').filter(Boolean).pop()||root;
+    if(!a.some(x=>x&&x.path===root)){
+      a.push({name:name,path:root});
+      await Bridge.post('/api/fs/write',{path:p,content:JSON.stringify(a,null,2)});
+    }
+    if(!FOLDERS.some(x=>x.path===root))FOLDERS.push({name:name,path:root});
+    if(cur==='instances')paintFolders();
+  }catch(e){}
+}
+/* 清单里的记录对应的版本目录 / 版本 json 已经没了就自动清掉。
+   桥没给 exists 布尔（老桥 / 服务异常）时整体放弃，不误删全部记录。 */
+async function pruneInstances(){
+  if(!APP.root||!APP.gameDir||!INSTANCES.length)return;
+  const keep=[];let changed=false;
+  for(const i of INSTANCES){
+    const p=i.dir||joinPath(APP.gameDir,'versions',i.id);
+    let alive=false;
+    try{
+      const r=await Bridge.post('/api/fs/exists',{path:p});
+      if(!r||r.ok!==true||typeof r.exists!=='boolean')return;
+      alive=r.exists;
+    }catch(e){return;}
+    if(alive&&i.auto){
+      const jp=i.versionJson||joinPath(p,i.id+'.json');
+      try{
+        const j=await Bridge.post('/api/fs/exists',{path:jp});
+        if(j&&j.ok===true&&typeof j.exists==='boolean')alive=j.exists;
+      }catch(e){}
+    }
+    if(alive)keep.push(i);else changed=true;
+  }
+  if(changed){INSTANCES.length=0;keep.forEach(i=>INSTANCES.push(i));await saveInstances();}
+}
+function validVersionJson(meta){
+  return !!(meta&&typeof meta==='object'&&!Array.isArray(meta)&&
+    (meta.id||meta.inheritsFrom||meta.mainClass||meta.type||Array.isArray(meta.libraries)));
+}
+const INST_BAD_NAMES=new Set(['libraries','assets','natives','downloads','tmp','temp',
+  'cache','indexes','objects','skins','logs','crash-reports','screenshots']);
 /* 参考实现 的 InstanceList 会扫描 .minecraft\versions 下已有的版本目录并读
    <name>\<name>.json，不是只认启动器自己写过的 Instances.json。
    旧版只加载记录文件，用户已有的 / 别的启动器装的版本一律看不见。 */
@@ -6341,15 +6596,23 @@ function scanDiskInstances(){
     let added=0;
     for(const it of r.items.filter(x=>x&&x.dir)){
       const name=it.name;
+      if(!name||/^[._]/.test(name)||INST_BAD_NAMES.has(String(name).toLowerCase()))continue;
       if(INSTANCES.some(x=>x.id===name))continue;
-      let meta=null;
+      let meta=null,jsonPath='';
       for(const jf of [name+'.json',name+'-fabric.json','version.json']){
         try{
           const f=await Bridge.post('/api/fs/read',{path:joinPath(root,'versions',name,jf)});
-          if(f&&f.ok&&f.content&&f.content.trim().charAt(0)==='{'){meta=JSON.parse(f.content);break;}
+          if(f&&f.ok&&f.content&&f.content.trim().charAt(0)==='{'){
+            let m=null;try{m=JSON.parse(f.content);}catch(e){m=null;}
+            if(validVersionJson(m)){meta=m;jsonPath=joinPath(root,'versions',name,jf);break;}
+          }
         }catch(e){}
       }
-      const libs=(meta&&meta.libraries)||[],txt=JSON.stringify(libs).toLowerCase();
+      /* 没有合法版本 json 的目录不是实例：以前 versions 下建个空文件夹就会
+         混进清单，删掉后也清不掉。现在直接跳过。 */
+      if(!meta)continue;
+      await registerGameFolder(root);
+      const libs=meta.libraries||[],txt=JSON.stringify(libs).toLowerCase();
       let loader='纯净原版';
       if(txt.indexOf('neoforge')>=0)loader='NeoForge';
       else if(txt.indexOf('fabric-loader')>=0||txt.indexOf('net.fabricmc')>=0)loader='Fabric';
@@ -6359,7 +6622,8 @@ function scanDiskInstances(){
       const java=+jv.majorVersion||mcJava((meta&&meta.id)||name,(meta&&meta.releaseTime)||'');
       INSTANCES.push({id:name,mc:(meta&&meta.id)||name,loader:loader,java:java,
         comp:jv.component||'',rel:(meta&&meta.releaseTime)||'',
-        mem:(APP.ini.LaunchMemory||4096)+' MB',dir:joinPath(root,'versions',name),auto:true});
+        mem:(APP.ini.LaunchMemory||4096)+' MB',dir:joinPath(root,'versions',name),
+        auto:true,versionJson:jsonPath});
       added++;
     }
     if(added)await saveInstances();
@@ -6381,6 +6645,7 @@ function loadInstances(){
     const a=f.ok?JSON.parse(f.content||'[]'):[];
     INSTANCES.length=0;a.forEach(i=>INSTANCES.push(i));
   }catch(e){INSTANCES.length=0;}
+  await pruneInstances();
   await scanDiskInstances();
   EXISTING.length=0;INSTANCES.forEach(i=>EXISTING.push(i.id));
   if(!INSTANCES.some(x=>x.id===START.id))START.id=INSTANCES.length?INSTANCES[0].id:'';
@@ -6416,14 +6681,25 @@ function paintInstances(){
 async function loadFolders(){
   await APP.init();
   FOLDERS=[];
-  try{
-    const f=await Bridge.post('/api/fs/list',{path:APP.root});
-    if(f.ok)(f.items||[]).filter(x=>x.dir&&/\.minecraft/i.test(x.name)).forEach(x=>FOLDERS.push({name:x.name,path:joinPath(APP.root,x.name)}));
-  }catch(e){}
+  for(const base of [APP.root,upDir(APP.root)]){
+    if(!base)continue;
+    try{
+      const f=await Bridge.post('/api/fs/list',{path:base});
+      if(f.ok)(f.items||[]).filter(x=>x&&x.dir&&/\.minecraft/i.test(x.name))
+        .forEach(x=>{const p=joinPath(base,x.name);
+          if(!FOLDERS.some(y=>y.path===p))FOLDERS.push({name:x.name,path:p});});
+    }catch(e){}
+  }
   try{
     const g=await Bridge.post('/api/fs/read',{path:joinPath(APP.root,'Launcher','Folders.json')});
-    if(g.ok)(JSON.parse(g.content||'[]')).forEach(x=>{if(!FOLDERS.some(y=>y.path===x.path))FOLDERS.push(x);});
+    if(g.ok)(JSON.parse(g.content||'[]')).forEach(x=>{if(x&&x.path&&!FOLDERS.some(y=>y.path===x.path))FOLDERS.push(x);});
   }catch(e){}
+  /* 实例被发现时所在的游戏目录：一直没进清单的那个，就是它。 */
+  if(APP.gameDir&&!FOLDERS.some(y=>y.path===APP.gameDir)){
+    const nm=String(APP.gameDir).split('\\').filter(Boolean).pop()||APP.gameDir;
+    FOLDERS.push({name:nm,path:APP.gameDir});
+    await saveFolders();
+  }
   paintFolders();
 }
 function paintFolders(){
@@ -6542,8 +6818,19 @@ async function loadWorldInfo(){
       WORLD_INFO[key]={name:String(d.LevelName||d.levelName||''),
         lastPlayed:+(d.LastPlayed||d.lastPlayed||0)||0,
         version:String(vv.Name||vv.name||vv.id||''),
+        versionId:String(vv.Id||vv.id||''),snapshot:!!(vv.Snapshot||vv.snapshot),
         difficulty:+d.Difficulty,gameType:+d.GameType,
-        hardcore:!!(d.hardcore||d.Hardcore)};
+        hardcore:!!(d.hardcore||d.Hardcore),
+        difficultyLocked:!!(d.DifficultyLocked||d.difficultyLocked),
+        allowCommands:!!(d.allowCommands||d.AllowCommands),
+        seed:(typeof d.Seed!=='undefined'?d.Seed:
+              (typeof d.RandomSeed!=='undefined'?d.RandomSeed:'')),
+        spawnX:Number.isFinite(+d.SpawnX)?+d.SpawnX:NaN,
+        spawnY:Number.isFinite(+d.SpawnY)?+d.SpawnY:NaN,
+        spawnZ:Number.isFinite(+d.SpawnZ)?+d.SpawnZ:NaN,
+        dataVersion:+(d.DataVersion||0)||0,
+        dayTime:+(d.DayTime||0)||0,
+        time:+(d.Time||0)||0};
     }catch(e){WORLD_INFO[key]={err:errText(e)};}
   }));
   paintContents();
@@ -6557,12 +6844,355 @@ async function loadContents(){
     LINK.worlds=[];paintContents();return;
   }
   for(const g of CONTENT_GROUPS){
-    try{const r=await Bridge.post('/api/fs/list',{path:joinPath(root,g)});CONTENT[g]=r.ok?(r.items||[]):[];}
+    const p=g==='mods'&&typeof MODVIEW!=='undefined'&&MODVIEW.folder?
+      joinPath(root,'mods',MODVIEW.folder):joinPath(root,g);
+    try{const r=await Bridge.post('/api/fs/list',{path:p});CONTENT[g]=r.ok?(r.items||[]):[];}
     catch(e){CONTENT[g]=[];}
   }
   LINK.worlds=CONTENT.saves.filter(x=>x.dir).map(x=>x.name);
   paintContents();
   loadWorldInfo();   /* 异步补上 level.dat 信息，回来后重绘，不挡列表 */
+}
+/* ---------- 存档详情 ----------
+   参考成熟启动器：存档条目上点「详情」，在列表下方（同一张存档卡、同一个 bd 内）
+   展开只读信息卡。世界名 / 版本 / 难度 / 种子 / 出生点来自 level.dat（已有
+   /api/nbt/read），占用空间来自已有 /api/fs/size；桥零改动、不联网、不写存档。
+   读不到 level.dat 或统计失败都如实留白，不编造数字。 */
+const WORLD_SEL={id:''};
+/* 目录名可能带单引号 / 反斜杠 / 引号：先按 JS 字符串转义，再做 HTML 属性转义。 */
+function wdJs(s){return String(s==null?'':s).replace(/\\/g,'\\\\')
+  .replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n');}
+/* CE PageInstanceSavesInfoViewModel.cs L107-L116：
+   SupportsDifficulty 要求 VersionName >= 1.8；SupportsAllowCommands 要求
+   有版本 / 数据版本 / 难度之一；极限模式不显示锁定难度（L342）。
+   CE 的可改项只有 AllowCommands / Difficulty / LockDifficulty 三项
+   （L173-L214），LevelName 的 OnLevelNameChanged 只刷新标题、不写回，
+   GameMode 是只读行。上一轮我多开了世界名和游戏模式，本轮按源码收紧。 */
+function wdVerAtLeast(v,min){
+  const m=/^(\d+)\.(\d+)/.exec(String(v||''));if(!m)return false;
+  const a=+m[1],b=+m[2],p=String(min).split('.').map(Number);
+  return a>p[0]||(a===p[0]&&b>=p[1]);
+}
+function wdTicks(t){
+  const sec=Math.max(0,Math.floor((+t||0)/20));
+  const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);
+  return d+' 天 '+(h?h+' 小时 ':'0 小时 ')+m+' 分';
+}
+function wdCopySeed(v){
+  const t=String(v==null?'':v);
+  if(!t){toast('这个存档没有种子信息','warn');return;}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t);
+    else{
+      const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+      ta.select();document.execCommand('copy');ta.remove();
+    }
+    toast('种子已复制：'+t,'ok');
+  }catch(e){toast('复制失败，请手动选中：'+t,'warn');}
+}
+function wdDate(ms){
+  const t=+ms||0;if(!t)return '';
+  try{return new Date(t).toLocaleString('zh-CN',{hour12:false});}catch(e){return String(t);}
+}
+async function showWorldDetail(nm){
+  WORLD_SEL.id=String(nm||'');
+  renderWorldDetail();
+  if(WORLD_SEL.id)await loadWorldDetailExtra(WORLD_SEL.id);
+}
+function wdClose(){WORLD_SEL.id='';renderWorldDetail();}
+function wdRefresh(nm){
+  const k=worldKey(nm);delete WORLD_INFO[k];
+  toast('正在刷新存档详情…');
+  return loadWorldDetailExtra(nm);
+}
+async function loadWorldDetailExtra(nm){
+  await APP.init();
+  const root=await contentRoot();if(!root)return;
+  const k=worldKey(nm),wi=WORLD_INFO[k];
+  if(!wi||wi.err){delete WORLD_INFO[k];await loadWorldInfo();}
+  const cur=WORLD_INFO[k]||(WORLD_INFO[k]={});
+  cur.path=joinPath(root,'saves',nm);
+  try{
+    const r=await Bridge.post('/api/fs/size',{path:joinPath(root,'saves',nm)});
+    if(r&&r.ok){
+      cur.bytes=+r.bytes||0;cur.files=+r.files||0;cur.dirs=+r.dirs||0;
+      cur.missing=!!r.missing;
+    }
+  }catch(e){}
+  if(WORLD_SEL.id===nm)renderWorldDetail();
+}
+function renderWorldDetail(){
+  const box=document.getElementById('worldDetail');if(!box)return;
+  const nm=WORLD_SEL.id;
+  if(!nm){box.style.display='none';box.innerHTML='';return;}
+  const it=(CONTENT.saves||[]).find(x=>x.name===nm);
+  if(!it){WORLD_SEL.id='';box.style.display='none';box.innerHTML='';return;}
+  box.style.display='';
+  const wi=WORLD_INFO[worldKey(nm)]||{};
+  const diff=Number.isFinite(wi.difficulty)&&DIFF_NAMES[wi.difficulty]?DIFF_NAMES[wi.difficulty]:'—';
+  const mode=Number.isFinite(wi.gameType)&&GAME_NAMES[wi.gameType]?GAME_NAMES[wi.gameType]:'—';
+  const ver=[wi.version||'',wi.versionId&&wi.versionId!==wi.version?'('+wi.versionId+')':'',
+    wi.snapshot?'快照版':''].filter(Boolean).join(' ');
+  /* 可读但不可改的字段按 CE BuildRows 列出；可改的只有 CE ApplyAllowCommands /
+     ApplyDifficulty 那三项，且带 CE 的版本门控。世界名 / 游戏模式只读。 */
+  const verOK=!!wi.version&&wdVerAtLeast(wi.version,'1.8');
+  const cmdOK=!!(wi.version||wi.dataVersion||Number.isFinite(wi.difficulty));
+  const lockOK=verOK&&!wi.hardcore;
+  const diffOpts='<option value="" '+(Number.isFinite(wi.difficulty)?'':'selected')+'>未知（不改）</option>'+
+    DIFF_NAMES.map((x,i)=>'<option value="'+i+'" '+(wi.difficulty===i?'selected':'')+'>'+x+'</option>').join('');
+  const editRows=[];
+  if(verOK)editRows.push('<label class="wdf"><span>难度</span><select class="inp" id="wdDiff">'+diffOpts+'</select></label>');
+  if(lockOK)editRows.push('<label class="wdf"><span>难度锁定</span><input type="checkbox" id="wdLock" '+(wi.difficultyLocked?'checked':'')+'></label>');
+  if(cmdOK)editRows.push('<label class="wdf"><span>允许作弊</span><input type="checkbox" id="wdCmd" '+(wi.allowCommands?'checked':'')+'></label>');
+  const hint=verOK?'':'该存档版本早于 1.8 或读不到版本，游戏本身不支持修改难度（参考 CE 的版本提示）。';
+  const editHtml=(editRows.length?'<div class="wdedit">'+
+    '<div class="tiny" style="margin:0 0 8px">可修改：写进 level.dat，写前自动留一份存档快照；原文件另存到 Launcher\\WorldBackups。世界名 / 游戏模式 / 种子 / 出生点 / 版本 / 时间只读。</div>'+
+    '<div class="wdform">'+editRows.join('')+'</div>'+
+    (hint?'<div class="tiny" style="margin-top:6px;color:var(--ink3)">'+esc(hint)+'</div>':'')+
+    '</div>':(hint?'<div class="wdedit tiny" style="color:var(--ink3)">'+esc(hint)+'</div>':''));
+  const fields=[
+    ['世界名',wi.name||nm],['目录名',nm],
+    ['游戏版本',ver||'—'],['数据版本',wi.dataVersion?String(wi.dataVersion):'—'],
+    ['最后游玩',wdDate(wi.lastPlayed)||'—'],
+    ['难度',diff+(wi.difficultyLocked?' · 已锁定':'')],['游戏模式',mode],
+    ['极限 / 作弊',(wi.hardcore?'极限':'普通')+' / '+(wi.allowCommands?'允许作弊':'不允许')],
+    ['世界种子',(wi.seed!==undefined&&wi.seed!==null&&wi.seed!=='')?
+      esc(String(wi.seed))+' <button class="btn sm" style="padding:1px 6px;font-size:10px" onclick="wdCopySeed(\''+esc(wdJs(String(wi.seed)))+'\')">复制</button>':'—',true],
+    ['出生点',Number.isFinite(wi.spawnX)?[wi.spawnX,wi.spawnY,wi.spawnZ].join(', '):'—'],
+    ['游戏内天数',wi.dayTime?Math.floor(wi.dayTime/24000)+' 天':'—'],
+    ['游戏时长',wi.time?wdTicks(wi.time):'—'],
+    ['占用空间',wi.bytes!==undefined?
+      fmtSize(wi.bytes)+(wi.files!==undefined?' · '+wi.files+' 文件':'')+
+      (wi.dirs!==undefined?' / '+wi.dirs+' 目录':'')+(wi.missing?' · 目录不存在':''):'统计中…'],
+    ['目录修改',wdDate(Date.parse(it.mtime||''))||'—'],
+    ['level.dat',wi.err?'未读取到：'+wi.err:(wi.name||wi.lastPlayed?'已读取':'读取中…')]
+  ];
+  box.innerHTML='<div class="wdhd"><b>'+esc(wi.name||nm)+'</b>'+
+    '<span class="tag">存档详情</span><span class="sp"></span>'+
+    '<button class="btn sm" onclick="wdClose()">收起</button></div>'+
+    '<div class="wdgrid">'+fields.map(f=>'<div><span>'+esc(f[0])+'</span> '+
+      (f[2]?f[1]:esc(f[1]))+'</div>').join('')+'</div>'+
+    editHtml+
+    '<div class="wdpath">路径：<code>'+esc(wi.path||'读取中…')+'</code></div>'+
+    '<div class="wdacts">'+
+      '<button class="btn sm pri" onclick="wdSave(\''+esc(wdJs(nm))+'\')">保存修改</button>'+
+      '<button class="btn sm" onclick="wdOpenDir(\''+esc(wdJs(nm))+'\')">打开存档目录</button>'+
+      '<button class="btn sm" onclick="wdTakeSnap(\''+esc(wdJs(nm))+'\')">为它创建快照</button>'+
+      '<button class="btn sm" onclick="wdRefresh(\''+esc(wdJs(nm))+'\')">刷新详情</button></div>';
+}
+async function wdOpenDir(nm){
+  await APP.init();
+  const root=await contentRoot();if(!root){toast('请先选择一个实例','warn');return;}
+  const r=await Bridge.post('/api/browser',{url:joinPath(root,'saves',nm)});
+  if(r&&!r.ok)toast('打开失败：'+(r.error||'未知原因'),'err');
+}
+function wdTakeSnap(nm){
+  const sel=document.getElementById('snapWorld');if(sel)sel.value=nm;
+  snapTakeFromUI();
+}
+/* ---------- 写入 level.dat（只改 5 个白名单字段） ----------
+   CE 的存档详情允许改一部分；这里只开放世界名 / 难度 / 难度锁定 /
+   游戏模式 / 允许作弊。种子、出生点、版本、数据版本、时间一律不动。
+   三重兜底：游戏运行中禁止；写前用已有 takeSnap 留整目录快照；桥把原
+   level.dat 备份到 Launcher\WorldBackups 并原子替换。 */
+async function wdSave(nm){
+  if(typeof RUN!=='undefined'&&RUN&&RUN.pid){toast('游戏运行中不能改存档，请先退出游戏','warn');return;}
+  await APP.init();
+  const root=await contentRoot();if(!root){toast('请先选择一个实例','warn');return;}
+  const key=worldKey(nm),wi=WORLD_INFO[key]||{};
+  const g=id=>document.getElementById(id);
+  /* 只提交 CE 实际开放的三项；世界名 / 游戏模式是只读行，不生成 patch。 */
+  const patch=[];
+  const dv=g('wdDiff')?String(g('wdDiff').value):'';
+  if(dv!==''&&+dv!==wi.difficulty)patch.push({n:'Difficulty',v:String(+dv)});
+  if(g('wdLock')&&!!g('wdLock').checked!==!!wi.difficultyLocked)
+    patch.push({n:'DifficultyLocked',v:g('wdLock').checked?'1':'0'});
+  if(g('wdCmd')&&!!g('wdCmd').checked!==!!wi.allowCommands)
+    patch.push({n:'allowCommands',v:g('wdCmd').checked?'1':'0'});
+  if(!patch.length){toast('没有改动','ok');return;}
+  const path=joinPath(root,'saves',nm,'level.dat');
+  const safe=String(nm).replace(/[\\/:*?"<>|]/g,'_');
+  const backup=joinPath(APP.root,'Launcher','WorldBackups',safe,
+    'level.dat.'+Date.now()+'.bak');
+  confirmDlg('写入 level.dat',
+    '将修改 '+patch.length+' 项：'+patch.map(x=>x.n).join(' / ')+
+    '。写前会自动留一份存档快照，原 level.dat 另存到 Launcher\\WorldBackups。',
+    '保存修改',async()=>{
+      let snapOk=false;
+      try{snapOk=await takeSnap(nm,true,true);}catch(e){snapOk=false;}
+      if(!snapOk){toast('没能留下快照，已取消写入','warn');return;}
+      let r;
+      try{r=await Bridge.post('/api/nbt/edit',{path:path,patch:patch,backup:backup});}
+      catch(e){toast('写入失败：'+errText(e),'err');return;}
+      if(!r||!r.ok){toast('写入失败：'+(r&&r.error||'未知原因'),'err');return;}
+      delete WORLD_INFO[key];
+      try{await loadWorldInfo();}catch(e){}
+      await loadWorldDetailExtra(nm);
+      toast('已写入 '+patch.length+' 项 · 原文件：'+backup,'ok');
+    },'',false);
+}
+/* ---------- 模组列表：CE PageInstanceCompResourceViewModel 同款 ----------
+   本轮真读的参考实现源码（社区版 dev 分支）：
+   InstancePageModule.cs / MyLocalModItemViewModel.cs / MyLocalModItem.axaml /
+   PageInstanceCompResourceViewModel.cs / PageInstanceSavesInfoViewModel.cs /
+   PageInstanceScreenshotViewModel.cs
+   CE 有：搜索（名称/文件名/版本/描述/标签加权）、筛选（全部/启用/禁用/不可用）、
+   排序（文件名/资源名/标签数/添加时间/大小，默认资源名）、多选、全选、批量启禁用/
+   删除/更新、进入子文件夹、空态区分。这里按本机已有数据落地：搜索/筛选/排序/
+   多选/批量/文件夹/空态；「标签数排序」「不可用」需要读 jar 内容，桥没有，
+   不假装能做。每行字段对齐 MyLocalModItemViewModel：Logo、Title、SubTitle(版本)、
+   Description(文件名)、Tags、StateImage、TitleStrikethrough、InfoToolTip、
+   OpenFileLocation / ShowInfo / Delete / ToggleEnabled。 */
+const MODVIEW={q:'',filter:0,sort:1,sel:new Set(),folder:'',
+  nameMode:+((typeof APP!=='undefined'&&APP.ini&&APP.ini.ModNameMode)||0)};
+function modState(it){return /\.disabled$/i.test(it.name)?'disabled':'fine';}
+function modBare(nm){return String(nm||'').replace(/\.disabled$/i,'');}
+function modFiles(){return (CONTENT.mods||[]).filter(x=>x.dir||/\.(jar|zip)(\.disabled)?$/i.test(x.name));}
+function modMatches(it,mi,q){
+  if(!q)return true;
+  const k=q.trim().toLowerCase();if(!k)return true;
+  const bare=modBare(it.name);
+  return [it.name,bare,mi&&mi.title,mi&&mi.version,mi&&mi.desc,
+    mi&&mi.loader,mi&&mi.source].filter(Boolean).some(x=>String(x).toLowerCase().includes(k));
+}
+function modVisible(list){
+  const arr=list.filter(it=>{
+    const mi=modInfoFor(modBare(it.name)),st=modState(it);
+    if(MODVIEW.filter===1&&st!=='fine')return false;
+    if(MODVIEW.filter===2&&st!=='disabled')return false;
+    return modMatches(it,mi,MODVIEW.q);
+  });
+  const key=it=>{
+    const mi=modInfoFor(modBare(it.name));
+    switch(MODVIEW.sort){
+      case 1:return (mi&&mi.title||modBare(it.name)).toLowerCase();
+      case 2:return -(Date.parse(it.mtime||'')||0);
+      case 3:return -(it.size||0);
+      default:return modBare(it.name).toLowerCase();
+    }
+  };
+  arr.sort((a,b)=>{
+    if(!!a.dir!==!!b.dir)return a.dir?-1:1;   /* CE：文件夹排最前 */
+    const ka=key(a),kb=key(b);
+    return ka<kb?-1:ka>kb?1:0;
+  });
+  return arr;
+}
+function modJs(nm){return String(nm==null?'':nm).replace(/\\/g,'\\\\')
+  .replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n');}
+function modSetQ(v){MODVIEW.q=String(v||'');renderModList();}
+function modSetFilter(v){MODVIEW.filter=+v||0;renderModList();}
+function modSetSort(v){MODVIEW.sort=+v||0;renderModList();}
+function modSetNameMode(v){
+  MODVIEW.nameMode=+v||0;
+  if(typeof setIniSoon==='function')setIniSoon('ModNameMode',String(MODVIEW.nameMode));
+  renderModList();
+}
+function modSelToggle(nm){
+  if(MODVIEW.sel.has(nm))MODVIEW.sel.delete(nm);else MODVIEW.sel.add(nm);
+  renderModCount();
+}
+function modSelectAll(box){
+  const list=modVisible(modFiles());
+  if(box&&box.checked)list.forEach(x=>MODVIEW.sel.add(x.name));
+  else MODVIEW.sel.clear();
+  renderModList();
+}
+function modClearSel(){MODVIEW.sel.clear();renderModList();}
+function modEnterFolder(nm){
+  MODVIEW.folder=String(nm||'');MODVIEW.sel.clear();
+  if(typeof loadContents==='function')loadContents();
+}
+function modBack(){MODVIEW.folder='';MODVIEW.sel.clear();
+  if(typeof loadContents==='function')loadContents();}
+async function modOpenLocation(nm){
+  await APP.init();const root=await contentRoot();
+  if(!root){toast('请先选择一个实例','warn');return;}
+  const p=MODVIEW.folder?joinPath(root,'mods',MODVIEW.folder):joinPath(root,'mods');
+  const r=await Bridge.post('/api/browser',{url:p});
+  if(r&&!r.ok)toast('打开失败：'+(r.error||'未知原因'),'err');
+}
+function modInfoDlg(nm){
+  const bare=modBare(nm),mi=modInfoFor(bare);
+  const bits=['<b>'+esc(mi&&mi.title||bare)+'</b>',
+    '文件：'+esc(nm),'状态：'+(modState({name:nm})==='disabled'?'已禁用':'已启用')];
+  if(mi){
+    if(mi.version)bits.push('版本：'+esc(mi.version));
+    if(mi.desc)bits.push('简介：'+esc(mi.desc));
+    if(mi.author)bits.push('作者：'+esc(mi.author));
+    if(mi.source)bits.push('来源：'+esc(mi.source));
+    if(mi.updated)bits.push('有可用更新');
+  }else bits.push('还没查过 Modrinth，点下方「检查更新」可识别项目名与版本。');
+  confirmDlg('模组详情','', '知道了',null,
+    '<div class="tiny" style="line-height:2">'+bits.join('<br>')+'</div>',false);
+}
+async function modDelete(nm){
+  await APP.init();const root=await contentRoot();
+  if(!root){toast('请先选择一个实例','warn');return;}
+  confirmDlg('删除模组','确定删除「'+nm+'」吗？这一步之后不能撤销。','确定删除',async()=>{
+    const p=MODVIEW.folder?joinPath(root,'mods',MODVIEW.folder,nm):joinPath(root,'mods',nm);
+    let r;try{r=await Bridge.post('/api/fs/delete',{path:p});}catch(e){r={ok:false,error:errText(e)};}
+    toast(r&&r.ok?'已删除 '+nm:'删除失败：'+(r&&r.error),r&&r.ok?'ok':'err');
+    MODVIEW.sel.delete(nm);
+    if(typeof loadContents==='function')loadContents();
+  },'',true);
+}
+async function modBulk(enable){
+  const names=[...MODVIEW.sel].filter(n=>{
+    const st=modState({name:n});
+    return enable?st==='disabled':st==='fine';
+  });
+  if(!names.length){toast('没有需要'+(enable?'启用':'禁用')+'的选中项','warn');return;}
+  await APP.init();const root=await contentRoot();
+  if(!root){toast('请先选择一个实例','warn');return;}
+  const base=MODVIEW.folder?joinPath(root,'mods',MODVIEW.folder):joinPath(root,'mods');
+  for(const nm of names){
+    const src=joinPath(base,nm);
+    const dst=enable?src.replace(/\.disabled$/i,''):src+'.disabled';
+    try{await Bridge.post('/api/fs/rename',{src:src,dest:dst});}catch(e){}
+  }
+  toast('已'+(enable?'启用':'禁用')+' '+names.length+' 项','ok');
+  MODVIEW.sel.clear();
+  if(typeof loadContents==='function')loadContents();
+}
+async function modBulkDelete(){
+  const names=[...MODVIEW.sel];
+  if(!names.length){toast('先勾选要删除的模组','warn');return;}
+  await APP.init();const root=await contentRoot();
+  if(!root){toast('请先选择一个实例','warn');return;}
+  confirmDlg('批量删除','确定删除选中的 '+names.length+' 个模组吗？不能撤销。','确定删除',async()=>{
+    const base=MODVIEW.folder?joinPath(root,'mods',MODVIEW.folder):joinPath(root,'mods');
+    for(const nm of names){
+      try{await Bridge.post('/api/fs/delete',{path:joinPath(base,nm)});}catch(e){}
+    }
+    toast('已删除 '+names.length+' 项','ok');
+    MODVIEW.sel.clear();
+    if(typeof loadContents==='function')loadContents();
+  },'',true);
+}
+function renderModCount(){
+  const all=modFiles(),dis=all.filter(x=>modState(x)==='disabled').length;
+  const dn=document.getElementById('modDisabledN');
+  if(dn)dn.textContent=dis+' 个已禁用';
+  const bulk=document.getElementById('modBulk'),n=MODVIEW.sel.size;
+  if(bulk){
+    bulk.style.display=n?'':'none';
+    if(n){
+      const cnt=document.getElementById('modSelN');if(cnt)cnt.textContent=String(n);
+      const sa=document.getElementById('modSelAll');if(sa)sa.checked=(n===modVisible(all).length&&n>0);
+    }
+  }
+}
+function renderModList(){
+  const box=document.getElementById('ctMods');if(!box)return;
+  const noInst=!gameInstId();
+  if(noInst){box.innerHTML='<div class="empty-res"><b>未选实例</b>请先在上方选择实例，或到「实例选择」新建 / 导入一个</div>';renderModCount();return;}
+  const list=modVisible(modFiles());
+  box.innerHTML=list.length?list.map(x=>entryRow('mods',x)).join('')
+    :(MODVIEW.q?'<div class="empty-res"><b>没有匹配「'+esc(MODVIEW.q)+'」的模组</b>换个关键词，或清空搜索</div>'
+      :(MODVIEW.folder?'<div class="empty-res"><b>这个文件夹是空的</b>点上方「返回上级」回去</div>'
+        :'<div class="empty-res"><b>这个目录里还没有模组</b>把 .jar 拖进来，或去「找资源」下载</div>'));
+  renderModCount();
 }
 function entryRow(dir,it){
   const nm=it.name,on=!/\.disabled$/i.test(nm);
@@ -6578,35 +7208,68 @@ function entryRow(dir,it){
     if(wi.err)bits.push('未读取到 level.dat 信息');
     return `<div class="li"><div class="ico">${IC.folder}</div>
       <div class="tx"><b>${esc(wi.name||nm)}</b><small>${bits.length?esc(bits.join(' · ')):'存档目录 · 正在读取世界信息…'}</small></div>
+      <button class="btn sm" onclick="showWorldDetail('${esc(wdJs(nm))}')">详情</button>
       <button class="btn sm" onclick="openGameFolder('saves')">打开</button></div>`;
   }
   const bare=nm.replace(/\.disabled$/,''),mi=dir==='mods'?modInfoFor(bare):null;
+  /* CE MyLocalModItemViewModel：多选、状态角标、删除线、标签、信息 tooltip、
+     打开文件位置 / 详情 / 删除 / 启禁用四个动作。 */
+  const sel=(typeof MODVIEW!=='undefined'&&MODVIEW.sel.has(nm));
+  const st=(typeof modState==='function')?modState(it):(on?'fine':'disabled');
+  const stateBadge=st==='disabled'?'<span class="mstate" title="已禁用">⊘</span>':'';
+  const byName=(typeof MODVIEW!=='undefined'&&MODVIEW.nameMode===1);
+  const title=byName?bare:(mi&&mi.title?mi.title:bare);
+  const tags=[];
+  if(mi&&mi.loader)tags.push(esc(mi.loader));
+  if(mi&&mi.source)tags.push(esc(mi.source));
+  if(mi&&mi.updated)tags.push('可更新');
+  if(it.dir)tags.push('文件夹');else if(!mi&&dir==='mods')tags.push('未识别');
+  const tip=[mi&&mi.desc,mi&&mi.author?'作者 '+mi.author:'',
+    mi&&mi.version?'版本 '+mi.version:'','文件 '+nm].filter(Boolean).join(' · ');
   let ico='▣';
-  if(mi&&mi.icon)ico='<img class="modic" src="'+esc(mi.icon)+'" alt="">';
-  const title=mi&&mi.title?mi.title:bare;
+  if(mi&&mi.icon){const iu=resIconUrl(mi.icon);
+    ico=iu?'<img class="modic" src="'+esc(iu)+'" alt="" onerror="this.style.display=\'none\'">':'▣';}
   const sub=mi&&mi.version?(' · v'+esc(mi.version)):'';
   const info=mi
     ?(mi.updated?'<span class="tag warn" style="margin-right:6px">可更新</span>':'')+
       esc(mi.desc||'Modrinth 已收录'+(mi.found?'':'（未匹配版本）'))
-    :(dir==='mods'?'还没查过 Modrinth · 点下方「检查更新」识别项目名与版本':'');
-  return `<div class="li"><div class="ico">${ico}</div><div class="tx"><b>${esc(title)}${sub}</b>
-    <small>${esc(fmtSize(it.size))}${on?'':' · 已禁用'}${info?' · '+info:''}</small>
-    ${mi&&mi.title?'<small>文件：'+esc(bare)+'</small>':''}</div>
-    <label class="sw"><input type="checkbox" ${on?'checked':''} onchange="toggleEntry('${dir}','${esc(nm)}')"></label></div>`;
+    :(it.dir?'文件夹 · 点「进入」查看':(dir==='mods'?'还没查过 Modrinth · 点下方「检查更新」识别项目名与版本':''));
+  return `<div class="li modrow${st==='disabled'?' mod-off':''}" title="${esc(tip)}">
+    <label class="sw mcheck" title="选中以批量操作"><input type="checkbox" ${sel?'checked':''}
+      onclick="modSelToggle('${esc(modJs(nm))}')"></label>
+    <div class="ico">${ico}${stateBadge}</div>
+    <div class="tx"><b${st==='disabled'?' style="text-decoration:line-through;opacity:.62"':''}>${esc(title)}${sub}</b>
+      <small>${esc(bare)}${mi&&mi.title&&!byName?' · '+esc(mi.desc||''):''}</small>
+      <small>${esc(fmtSize(it.size))}${on?'':' · 已禁用'}${info?' · '+info:''}</small>
+      ${tags.length?'<div class="modtags">'+tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</div>':''}
+    </div>
+    <div class="modacts">
+      <button class="btn sm" title="打开文件位置（浏览器只能打开所在目录）" onclick="modOpenLocation('${esc(modJs(nm))}')">位置</button>
+      ${it.dir?'<button class="btn sm" title="进入文件夹" onclick="modEnterFolder(\''+esc(modJs(nm))+'\')">进入</button>'
+        :'<button class="btn sm" title="详情" onclick="modInfoDlg(\''+esc(modJs(nm))+'\')">详情</button>'}
+      <button class="btn sm" title="删除" onclick="modDelete('${esc(modJs(nm))}')">删除</button>
+    </div>
+    <label class="sw" title="启用 / 禁用"><input type="checkbox" ${on?'checked':''} onchange="toggleEntry('${dir}','${esc(nm)}')"></label></div>`;
 }
 function paintContents(){
   const map={mods:'ctMods',resourcepacks:'ctPacks',saves:'ctSaves'};
   const noInst=!gameInstId();
   for(const g of CONTENT_GROUPS){
     const box=document.getElementById(map[g]);if(!box)continue;
+    if(g==='mods'&&!instHasLoader()){
+      box.innerHTML='<div class="empty-res"><b>这个实例没有模组加载器</b>装好 Fabric / Forge 后这里才会列出模组</div>';
+      continue;}
     if(noInst){box.innerHTML='<div class="empty-res"><b>未选实例</b>请先在上方选择实例，或到「实例选择」新建 / 导入一个</div>';continue;}
     const list=(CONTENT[g]||[]).filter(x=>g==='saves'?x.dir:/\.(jar|zip)(\.disabled)?$/i.test(x.name));
     box.innerHTML=list.length?list.map(x=>entryRow(g,x)).join('')
       :'<div class="empty-res"><b>空</b>这个目录里还没有文件</div>';
+    if(g==='mods'&&typeof renderModList==='function')renderModList();
   }
   const n=document.getElementById('ctModsN');if(n)n.textContent=noInst?'—':(CONTENT.mods||[]).filter(x=>/\.jar(\.disabled)?$/i.test(x.name)).length+' 个';
+  if(typeof renderModCount==='function')renderModCount();
   const sn=document.getElementById('ctSavesN');
   if(sn)sn.textContent=noInst?'—':(CONTENT.saves||[]).filter(x=>x.dir).length+' 个';
+  renderWorldDetail();   /* level.dat / 目录清单异步回来后，详情跟着补全 */
 }
 async function toggleEntry(dir,nm){
   await APP.init();
@@ -6636,8 +7299,28 @@ function resourceHead(title,dir,refreshFn){
     <button class="btn sm" ${id?'':'disabled'} onclick="openGameFolder('${dir}')">打开目录</button>
     ${id?'':'<button class="btn sm pri" onclick="go(\'instances\')">去选择实例</button>'}</div>`;
 }
-V.gMods=()=>resourceHead('模组','mods')+`
-  <div class="card"><div class="hd">模组 <span class="tag" id="ctModsN">0 个</span></div>
+V.gMods=()=>!instHasLoader()?noLoaderView():resourceHead('模组','mods')+`
+  <div class="card"><div class="hd">模组 <span class="tag" id="ctModsN">0 个</span>
+    <span class="sp"></span><span class="tag" id="modDisabledN">0 个已禁用</span></div>
+    <div class="bd modtool">
+      <input class="inp q" id="modQ" placeholder="搜索名称 / 文件名 / 版本 / 简介" oninput="modSetQ(this.value)">
+      <label class="mtlabel">筛选 <select class="inp" onchange="modSetFilter(this.value)">
+        <option value="0">全部</option><option value="1">已启用</option>
+        <option value="2">已禁用</option></select></label>
+      <label class="mtlabel">排序 <select class="inp" onchange="modSetSort(this.value)">
+        <option value="1" selected>资源名称</option><option value="0">文件名</option>
+        <option value="2">添加时间</option><option value="3">文件大小</option></select></label>
+      <label class="mtlabel">显示 <select class="inp" onchange="modSetNameMode(this.value)">
+        <option value="0">资源名</option><option value="1">文件名</option></select></label>
+      <label class="mtlabel"><input type="checkbox" id="modSelAll" onclick="modSelectAll(this)"> 全选</label>
+      ${(typeof MODVIEW!=='undefined'&&MODVIEW.folder)?'<button class="btn sm" onclick="modBack()">返回上级</button>':''}
+    </div>
+    <div class="bd modbulk" id="modBulk" style="display:none">已选 <b id="modSelN">0</b> 项
+      <span class="sp"></span>
+      <button class="btn sm" onclick="modBulk(true)">批量启用</button>
+      <button class="btn sm" onclick="modBulk(false)">批量禁用</button>
+      <button class="btn sm" onclick="modBulkDelete()">批量删除</button>
+      <button class="btn sm" onclick="modClearSel()">取消选择</button></div>
     <div class="bd" style="padding:0"><div class="list" id="ctMods"></div></div></div>
   ${setCard('模组更新检查 <span class="tag" id="modupCount">—</span>',`
     <div class="tiny" style="margin-bottom:10px">按本机 jar 的 SHA1 查 Modrinth 版本库，能识别的版本会显示版本号与是否有新文件。未收录不代表有问题。</div>
@@ -6648,15 +7331,17 @@ V.gPacks=()=>resourceHead('资源包 / 光影','resourcepacks')+`
     <div class="bd" style="padding:0"><div class="list" id="ctPacks"></div></div></div>`;
 V.gSaves=()=>{
   const id=gameInstId(),dis=id?'':'disabled',folded=snapFolded();
-  /* 只有一张「存档」卡：上半是存档列表，下半是它所属的「快照与回滚」子区块。
-     不再用 setCard 生成第二张平级卡；也不把回滚按钮塞进每一行存档条目里。
-     子区块自带收起按钮，只折叠 #snapBody，存档列表始终可见。 */
+  /* 存档 bd 里自上而下：列表 (#ctSaves) → 详情 (#worldDetail) → 快照子块 (.snap-nest)。
+     详情是选中存档后展开的只读信息卡，不是第二张平级 card；
+     全局 ▾ 收整张卡会连详情与回滚一起收；子块按钮只收 #snapBody。 */
   return resourceHead('存档','saves')+`
   <div class="card">
     <div class="hd">存档 <span class="tag blue" id="ctSavesN">0 个</span>
       <span class="sp"></span><span class="tag" id="snapCount">0 份快照</span></div>
-    <div class="bd" style="padding:0"><div class="list" id="ctSaves"></div></div>
-    <div class="bd snap-sub${folded?' folded':''}" id="snapSub">
+    <div class="bd" style="padding:0"><div class="list" id="ctSaves"></div>
+      <div class="world-detail" id="worldDetail" style="display:none"></div>
+      <div class="snap-nest">
+      <div class="snap-sub${folded?' folded':''}" id="snapSub">
       <div class="snap-sub-hd"><b>快照与回滚</b>
         <span class="tiny">存档页内的功能 · 快照文件另存，不放进 saves 目录</span>
         <span class="sp"></span>
@@ -6697,6 +7382,8 @@ V.gSaves=()=>{
       <div class="tiny" style="margin-bottom:10px">默认「游戏退出后」：进程一结束就对最近游玩的世界留一份，不打断游玩；崩溃退出同样会留。启动前 / 两者都要也可选。</div>
       <div class="tiny" style="margin-bottom:10px">保留策略<b>自动生效</b>：启动、进本页、每次创建快照、改勾选或数值后都会静默执行，<b>无需手动点按钮</b>。最新一份永不删除。</div>
       <div class="list" id="snapList" style="border:1px solid var(--line2);border-radius:8px"></div>
+      </div>
+      </div>
       </div>
     </div>
   </div>`;
@@ -7109,11 +7796,14 @@ function iconB64(u8){
   let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
   return btoa(s);
 }
-function iconDib(data,w,hh){
-  /* BITMAPINFOHEADER + XOR(BGRA，自下而上) + AND mask
-     alpha 通道归新系统管，AND mask 归老渲染器管：透明像素把对应位
-     置 1，两拨人看到的都是透明（否则全透明 ICO 会被画成黑方块）。
-     不透明像素掩码保持 0，和以前生成的图标完全一致。 */
+function iconDib(data,w,hh,blank){
+  /* BITMAPINFOHEADER + XOR(BGRA，自下而上) + AND mask。
+     黑块根因：clearRect 出来的透明像素是 (0,0,0,0)，托盘经
+     System.Drawing.Icon → HICON 时若 alpha 全零会掉回 XOR 的 RGB，
+     于是画成黑方块。透明像素改写成「白 + 近乎 0 的 alpha」：
+     blank 模式 alpha=1 强制走 alpha 通道；AND mask 置 1 让老渲染器
+     也透明；最坏被当成不透明也只是白色而不是黑色。
+     不透明像素完全照旧，AND mask 保持 0。 */
   const xor=w*hh*4, maskRow=Math.ceil(w/32)*4, mask=maskRow*hh;
   const b=new Uint8Array(40+xor+mask),dv=new DataView(b.buffer);
   dv.setUint32(0,40,true);dv.setInt32(4,w,true);dv.setInt32(8,hh*2,true);
@@ -7123,7 +7813,11 @@ function iconDib(data,w,hh){
     const sy=hh-1-y;
     for(let x=0;x<w;x++){
       const si=(sy*w+x)*4, di=40+(y*w+x)*4;
-      b[di]=src[si+2];b[di+1]=src[si+1];b[di+2]=src[si];b[di+3]=src[si+3];
+      if(src[si+3]===0){
+        b[di]=255;b[di+1]=255;b[di+2]=255;b[di+3]=blank?1:0;
+      }else{
+        b[di]=src[si+2];b[di+1]=src[si+1];b[di+2]=src[si];b[di+3]=src[si+3];
+      }
       if(src[si+3]===0)b[maskOff+y*maskRow+(x>>3)]|=(0x80>>(x&7));
     }
   }
@@ -7145,7 +7839,7 @@ function iconBuildIco(entries){
   });
   return buf;
 }
-function iconMakeIco(img,pixelated){
+function iconMakeIco(img,pixelated,blank){
   const entries=[];let fav='';
   for(const w of ICON_SIZES){
     const c=document.createElement('canvas');c.width=w;c.height=w;
@@ -7155,7 +7849,7 @@ function iconMakeIco(img,pixelated){
     if(pixelated)g.imageSmoothingEnabled=false;
     g.drawImage(img,0,0,w,w);
     if(w===32)fav=c.toDataURL('image/png');
-    entries.push({w:w,h:w,dib:iconDib(g.getImageData(0,0,w,w),w,w)});
+    entries.push({w:w,h:w,dib:iconDib(g.getImageData(0,0,w,w),w,w,blank)});
   }
   return {b64:iconB64(iconBuildIco(entries)),fav:fav};
 }
@@ -7197,8 +7891,8 @@ async function iconPreset(kind){
     if(kind==='blank'){
       const c=document.createElement('canvas');c.width=64;c.height=64;
       c.getContext('2d').clearRect(0,0,64,64);
-      const m=iconMakeIco(c,false);
-      await iconApply(m.b64,m.fav,'blank','空白图标');
+      const m=iconMakeIco(c,false,true);
+      await iconApply(m.b64,'','blank','空白图标');
     }else if(kind==='face'){
       toast('正在取当前账号头像…');
       const uri=await linkMyAvatar();
@@ -7223,8 +7917,8 @@ async function iconLoad(){
     const r=await Bridge.post('/api/icon/state',{});
     if(r&&r.ok&&r.custom&&r.b64){
       const u='data:image/x-icon;base64,'+r.b64;
-      img.src=u;iconSetFav(u);
       const pn={blank:'空白（透明）',face:'玩家头像',custom:'自定义图片'}[String(APP.ini.UiIconPreset||'custom')]||'自定义图片';
+      img.src=u;iconSetFav(pn==='空白（透明）'?'':u);
       st.textContent='已设置 · '+pn+(r.shortcut?' · 桌面快捷方式已建':'');
     }else{
       img.removeAttribute('src');iconSetFav('');
@@ -7498,7 +8192,7 @@ async function cdStart(){
   }catch(e){toast('开始下载失败：'+errText(e),'err');}
 }
 
-/* ---------- 百宝箱：点对点传文件 ----------
+/* ---------- 聊天页：点对点传文件 ----------
    不经任何服务器、不要账号：两台机器在同一虚拟网 / 局域网里直接互传。
    接收方在桥上开一条「默认关闭」的专用收件通道：只放行 discover 与
    hello/begin/chunk/end，后四个动作每个请求都要一次性口令；主 API
@@ -7626,7 +8320,7 @@ async function p2pPickBook(i){
   }
   P2P.note=x.name+' 没回应：让对方先点「允许接收」，或手动改地址';p2pPaint();
 }
-/* 每次进百宝箱：读地址簿 → 静默重探已知机器。命中就自动填好地址和当前口令，
+/* 进聊天页：读地址簿 → 静默重探已知机器。命中就自动填好地址和当前口令，
    不弹提示、不覆盖用户已手填的地址；没命中也不刷「没发现」的屏。 */
 /* 候选 IP：常用对方 → 联机成员 → 本机网卡 → 127.0.0.1（同机自测）。
    真实邻居表由桥的 /api/p2p/neighbors 追加，不盲扫整个网段。 */
@@ -7655,7 +8349,7 @@ async function p2pScan(ips,ports){
     if(P2P.found.length)break;   /* 29442 命中就不必再试 29443 */
   }
 }
-/* 进百宝箱 / 点发送却没连上时自动跑：先静默重连常用对方（按最近用过的优先），
+/* 进聊天页 / 点发送却没连上时自动跑：先静默重连常用对方（按最近用过的优先），
    没命中再自动扫邻居和联机成员。全程零输入，地址与当前口令都自动填好；
    不覆盖用户已经手填的地址，不弹「没发现」刷屏。 */
 async function p2pAutoConnect(silent){
@@ -7854,7 +8548,7 @@ async function p2pStatus(){
     P2P.inboxPref=String((APP.ini&&APP.ini.P2PInbox)||P2P.inboxPref||'');
     try{const of=await Bridge.post('/api/p2p/offers',{});P2P.offers=of.ok?(of.offers||[]):[];}catch(e){P2P.offers=[];}
     try{const hi=await Bridge.post('/api/p2p/history',{});P2P.history=hi.ok?(hi.items||[]):[];}catch(e){P2P.history=[];}
-    if(!P2P.note)P2P.note=P2P.enabled?'已开启接收，对方进百宝箱就会自动连上这台机器':'点「允许接收」后，对方才能给你发文件';
+    if(!P2P.note)P2P.note=P2P.enabled?'已开启接收，同网段的对方能发现这台机器':'点「允许接收」后，对方才能给你发文件';
   }catch(e){P2P.enabled=false;p2pNote('本地服务未就绪，等窗口连上后点「刷新」');}
   p2pPaint();
   if(P2P.enabled&&P2P.offers.length&&!P2P.offerBusy)p2pOfferPrompt(P2P.offers[0]);
@@ -7893,7 +8587,7 @@ async function p2pOpen(silent){
     P2P.enabled=true;P2P.port=+(r.port||0);P2P.token=r.token||'';
     P2P.inbox=r.inbox||'';P2P.ips=r.ips||[];P2P.selfId=r.selfId||'';
     await p2pStatus();  /* 顺带把收件箱已有文件刷出来，不用再手点刷新 */
-    P2P.note='已开启接收 · 对方进百宝箱就会自动连上这台机器，双方都要用这一版';
+    P2P.note='已开启接收 · 同网段的对方能发现这台机器，双方都要用这一版';
     if(!silent)toast('已开启接收','ok');
   }catch(e){toast('开启接收失败：'+errText(e),'err');}
   p2pPaint();
@@ -7952,7 +8646,7 @@ async function p2pSetInbox(path){
 }
 async function p2pResetInbox(){await p2pSetInbox('');}
 /* 开着接收时每 6 秒静默刷一次：对方发来的文件与附言自动出现，不用点「刷新」。
-   离开百宝箱页立即停，不空转。 */
+   离开聊天页立即停，不空转。 */
 let P2P_REFRESH=null;
 function p2pStopRefresh(){if(P2P_REFRESH){clearTimeout(P2P_REFRESH);P2P_REFRESH=null;}}
 function p2pAutoRefresh(){
@@ -8785,10 +9479,6 @@ V.tools=()=>`
       .map(x=>`<button class="btn" style="height:40px;min-width:120px" onclick="toolAction('${x[0]}')">${x[0]}</button>`).join('')}
   </div></div></div>
 
-  ${setCard('文件传输已并入聊天',`
-    <div class="tiny">收发文件、附言、收件目录、传输记录都在「聊天」页，和会话放在一起。</div>
-    <div class="row" style="margin-top:8px">
-      <button class="btn pri sm" onclick="go('chat')">打开聊天</button></div>`)}
   ${setCard('跨实例全局搜索',`
     <div class="tiny" style="margin-bottom:10px">在所有实例的模组 / 资源包 / 光影 / 存档 / 数据包目录里按文件名找。</div>
     <div class="row" style="margin-bottom:10px">
@@ -10229,11 +10919,8 @@ go=function(k,o){
   else {for(const t of LINK.timers)clearInterval(t);LINK.timers=[];}
 };
 /* ======================================================================
-   只有「百宝箱 → 点对点传文件」这一张卡有首次说明。
-   提示改成 tooltip：鼠标停在标题栏「?」上满 0.7 秒才浮出一句，
-   不加说明页、不拦截 go()、不挡功能 DOM。
-   第一次看到这张卡时，卡里只渲染短教程与确认按钮，功能 DOM 不生成；
-   点掉后记住，之后不再弹。记忆落 Launcher\Guides.json。
+   聊天页标题栏的「?」是唯一提示：鼠标停满 0.7 秒才浮出一句，
+   不加说明页、不拦截 go()、不挡功能 DOM。记忆落 Launcher\Guides.json。
    ====================================================================== */
 /* 提示改成 tooltip：常驻 DOM 但隐藏，鼠标停在标题栏「?」上满 0.7 秒才显示。
    主界面不堆长文案，完整边界写在 README 与覆盖说明里。 */

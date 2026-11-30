@@ -1,6 +1,6 @@
 ﻿param([int]$Port = 29441)
 $ErrorActionPreference = 'Continue'
-$Build = '2026-11-29m'
+$Build = '2026-11-29n'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PortFile = Join-Path $Root 'port.txt'
 $LogFile = Join-Path $Root 'bridge.log'
@@ -909,6 +909,161 @@ public static class NbtBridge {
     private static void Big(BinaryWriter w, int v) {
         w.Write((byte)((v >> 24) & 0xFF)); w.Write((byte)((v >> 16) & 0xFF));
         w.Write((byte)((v >> 8) & 0xFF)); w.Write((byte)(v & 0xFF));
+    }
+    /* ---------- level.dat 白名单编辑 ----------
+       Parse() 把 NBT 转成 JSON 时丢掉了 tag 类型（byte 1 和 int 1 都写成 1），
+       所以「读 JSON -> 改 -> 写回」会毁掉存档。这里另起一套二进制节点树：
+       每个节点保留 tag 类型 / 名字 / 原始值，只改白名单字段，再按原格式写回，
+       未知的 mod 自定义 tag、Player 段、数组类型一律原样保留。 */
+    private sealed class NNode {
+        public byte T;
+        public byte IT;
+        public string Nm;
+        public object V;
+    }
+    private static NNode ReadNode(byte t, string nm, Cur r) {
+        NNode n = new NNode();
+        n.T = t; n.Nm = nm; n.IT = 0;
+        switch (t) {
+            case 1: n.V = (long)(sbyte)r.U1(); break;
+            case 2: n.V = (long)(short)r.U2(); break;
+            case 3: n.V = (long)r.I4(); break;
+            case 4: n.V = r.I8(); break;
+            case 5: n.V = r.F4(); break;
+            case 6: n.V = r.F8(); break;
+            case 7: {
+                int len = r.I4(); byte[] a = new byte[len];
+                Array.Copy(r.b, r.p, a, 0, len); r.p += len; n.V = a; break;
+            }
+            case 8: n.V = r.Str(); break;
+            case 9: {
+                byte it = (byte)r.U1(); int len = r.I4();
+                List<NNode> l = new List<NNode>();
+                for (int i = 0; i < len; i++) l.Add(ReadNode(it, "", r));
+                n.IT = it; n.V = l; break;
+            }
+            case 10: n.V = ReadCompoundNodes(r); break;
+            case 11: {
+                int len = r.I4(); List<long> l = new List<long>();
+                for (int i = 0; i < len; i++) l.Add((long)r.I4()); n.V = l; break;
+            }
+            case 12: {
+                int len = r.I4(); List<long> l = new List<long>();
+                for (int i = 0; i < len; i++) l.Add(r.I8()); n.V = l; break;
+            }
+            default: throw new Exception("unsupported NBT tag " + t);
+        }
+        return n;
+    }
+    private static List<NNode> ReadCompoundNodes(Cur r) {
+        List<NNode> l = new List<NNode>();
+        while (true) {
+            byte t = (byte)r.U1(); if (t == 0) break;
+            string nm = r.Str(); l.Add(ReadNode(t, nm, r));
+        }
+        return l;
+    }
+    private static void WL8(BinaryWriter w, long x) {
+        ulong u = (ulong)x;
+        for (int i = 7; i >= 0; i--) w.Write((byte)((u >> (i * 8)) & 0xFFUL));
+    }
+    private static void WF(BinaryWriter w, double x, bool single) {
+        byte[] t = single ? BitConverter.GetBytes((float)x) : BitConverter.GetBytes(x);
+        if (BitConverter.IsLittleEndian) Array.Reverse(t);
+        w.Write(t);
+    }
+    private static void WriteNode(BinaryWriter w, NNode n, bool named) {
+        if (named) { w.Write(n.T); WName(w, n.Nm); }
+        switch (n.T) {
+            case 1: w.Write((byte)(long)n.V); break;
+            case 2: {
+                ushort us = (ushort)(short)(long)n.V;
+                w.Write((byte)((us >> 8) & 0xFF)); w.Write((byte)(us & 0xFF)); break;
+            }
+            case 3: Big(w, (int)(long)n.V); break;
+            case 4: WL8(w, (long)n.V); break;
+            case 5: WF(w, (double)n.V, true); break;
+            case 6: WF(w, (double)n.V, false); break;
+            case 7: {
+                byte[] a = (byte[])n.V; Big(w, a.Length); w.Write(a); break;
+            }
+            case 8: WStr(w, (string)n.V); break;
+            case 9: {
+                List<NNode> l = (List<NNode>)n.V;
+                w.Write(n.IT); Big(w, l.Count);
+                foreach (NNode x in l) WriteNode(w, x, false);
+                break;
+            }
+            case 10: {
+                List<NNode> l = (List<NNode>)n.V;
+                foreach (NNode x in l) WriteNode(w, x, true);
+                w.Write((byte)0); break;
+            }
+            case 11: {
+                List<long> l = (List<long>)n.V; Big(w, l.Count);
+                foreach (long x in l) Big(w, (int)x); break;
+            }
+            case 12: {
+                List<long> l = (List<long>)n.V; Big(w, l.Count);
+                foreach (long x in l) WL8(w, x); break;
+            }
+            default: throw new Exception("unsupported NBT tag " + n.T);
+        }
+    }
+    /* packed rows: name|base64(utf8 value)。只在 C# 里认这 7 个白名单字段，
+       其余一律忽略；类型不符的同名字段不覆盖，避免破坏结构。 */
+    public static string Edit(string b64, string packed) {
+        Cur c = new Cur();
+        c.b = Convert.FromBase64String(b64); c.p = 0;
+        byte rt = (byte)c.U1(); string rn = c.Str();
+        NNode root = ReadNode(rt, rn, c);
+        List<NNode> rc = root.V as List<NNode>;
+        if (rc == null) throw new Exception("level.dat 根不是 compound");
+        NNode data = null;
+        foreach (NNode x in rc) { if (x.Nm == "Data" && x.T == 10) { data = x; break; } }
+        if (data == null) throw new Exception("level.dat 里没有 Data 段");
+        List<NNode> dl = data.V as List<NNode>;
+        string[] rows = (packed == null ? "" : packed).Split(
+            new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        foreach (string row in rows) {
+            string[] f = row.Split(new char[] { '|' }, 2);
+            if (f.Length < 2) continue;
+            string nm = f[0]; byte want = 0;
+            if (nm == "LevelName") want = 8;
+            else if (nm == "GameType") want = 3;
+            else if (nm == "Difficulty" || nm == "DifficultyLocked" ||
+                     nm == "allowCommands" || nm == "hardcore" || nm == "Hardcore") want = 1;
+            else continue;
+            string sv = Encoding.UTF8.GetString(Convert.FromBase64String(f[1]));
+            object nv;
+            if (want == 8) {
+                if (sv.Length == 0) continue;
+                nv = sv;
+            } else {
+                long iv;
+                if (!long.TryParse(sv, NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out iv)) continue;
+                nv = iv;
+            }
+            bool found = false;
+            foreach (NNode x in dl) {
+                if (x.Nm != nm) continue;
+                found = true;
+                if (x.T == want) x.V = nv;
+                break;
+            }
+            if (!found) {
+                NNode nn = new NNode();
+                nn.T = want; nn.Nm = nm; nn.V = nv;
+                dl.Add(nn);
+            }
+        }
+        using (MemoryStream ms = new MemoryStream())
+        using (BinaryWriter w = new BinaryWriter(ms)) {
+            WriteNode(w, root, true);
+            w.Flush();
+            return Convert.ToBase64String(ms.ToArray());
+        }
     }
     // packed rows: name + U+0001 + ip, separated by \n. No JSON parsing in C#.
     public static string Servers(string packed) {
@@ -2430,6 +2585,70 @@ finally { $job['done'] = $true }
                 }
                 return (Json @{ ok = $true; json = [NbtBridge]::Parse([Convert]::ToBase64String($nb)) })
             } catch { return (Json @{ ok = $false; error = $_.Exception.Message }) }
+        }
+        # level.dat 白名单编辑：只改世界名 / 难度 / 模式 / 作弊 / 锁定。
+        # 原文件先备份到 Launcher\WorldBackups，再临时文件 + File.Replace 原子替换；
+        # 网页侧在调用前还会用已有 takeSnap 留一份整目录快照。
+        '^/api/nbt/edit' {
+            $np = ''; $tmp = ''
+            try {
+                $np = [string]$o.path
+                if (-not (Test-Path -LiteralPath $np)) {
+                    return (Json @{ ok = $false; error = '文件不存在' })
+                }
+                Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
+                $nb = [IO.File]::ReadAllBytes($np)
+                $gz = ($nb.Length -gt 2 -and $nb[0] -eq 31 -and $nb[1] -eq 139)
+                if ($gz) {
+                    $nms = [IO.MemoryStream]::new($nb)
+                    $ngz = [IO.Compression.GZipStream]::new($nms, [IO.Compression.CompressionMode]::Decompress)
+                    $nout = [IO.MemoryStream]::new()
+                    $ngz.CopyTo($nout); $ngz.Dispose(); $nms.Dispose()
+                    $nb = $nout.ToArray(); $nout.Dispose()
+                }
+                $allowed = @('LevelName','Difficulty','DifficultyLocked','GameType',
+                             'allowCommands','hardcore','Hardcore')
+                $lines = @()
+                foreach ($kv in @($o.patch)) {
+                    if ($null -eq $kv) { continue }
+                    $nm = [string]$kv.n
+                    if ($allowed -notcontains $nm) { continue }
+                    $val = [string]$kv.v
+                    $lines += ($nm + '|' +
+                        [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($val)))
+                }
+                $outB64 = [NbtBridge]::Edit(
+                    [Convert]::ToBase64String($nb), ($lines -join "`n"))
+                $outBytes = [Convert]::FromBase64String($outB64)
+                if ($gz) {
+                    $nout2 = [IO.MemoryStream]::new()
+                    $ngz2 = [IO.Compression.GZipStream]::new(
+                        $nout2, [IO.Compression.CompressionMode]::Compress)
+                    $ngz2.Write($outBytes, 0, $outBytes.Length); $ngz2.Dispose()
+                    $outBytes = $nout2.ToArray(); $nout2.Dispose()
+                }
+                $bak = [string]$o.backup
+                if ($bak) {
+                    $bd = Split-Path -Parent $bak
+                    if ($bd -and -not (Test-Path -LiteralPath $bd)) {
+                        New-Item -ItemType Directory -Path $bd -Force | Out-Null
+                    }
+                    [IO.File]::Copy($np, $bak, $true)
+                }
+                $tmp = $np + '.nf-tmp'
+                [IO.File]::WriteAllBytes($tmp, $outBytes)
+                $old = $np + '.nf-old'
+                [IO.File]::Replace($tmp, $np, $old)
+                Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
+                $tmp = ''
+                return (Json @{ ok = $true; bytes = $outBytes.Length; backup = $bak })
+            } catch {
+                if ($tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+                if ($np) {
+                    Remove-Item -LiteralPath ($np + '.nf-old') -Force -ErrorAction SilentlyContinue
+                }
+                return (Json @{ ok = $false; error = $_.Exception.Message })
+            }
         }
         '^/api/nbt/servers' {
             try {

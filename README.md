@@ -5,13 +5,11 @@
 
 ## 先跑起来
 
-下载 zip，解压到随便一个文件夹（路径别带空格更省心），双击 `start.bat`。它先把本地桥起起来，再用 Edge 或 Chrome 的 `--app` 打开独立窗口。Windows 10/11 + PowerShell 5.1 就够，不装 .NET SDK、不用管理员权限、不写注册表。
+下载 zip，解压到随便一个文件夹（路径别带空格更省心），双击 `start.bat`。它先把本地桥起起来，再用默认浏览器打开界面。Windows 10/11 + PowerShell 5.1 就够，不装 .NET SDK、不用管理员权限、不写注册表。
 
-解压出来的文件夹**就是 GitHub 仓库根**，别再套一层子目录。根目录直接放 `start.bat`、`README.md`、`LICENSE`、`.gitignore`、`.github/` 和 `nearfield/`——GitHub 只认仓库根的 README 和 LICENSE，塞进子目录首页就是空的。`git init` 在这一层做，地址填 https://github.com/wjx-cookie/Nearfield。
+解压出来的文件夹**就是 GitHub 仓库根**，别再套一层子目录。根目录直接放 `start.bat`、`README.md`、`LICENSE`、`.gitignore`、`.github/` 和 `nearfield/`。`git init` 在这一层做，地址填 https://github.com/wjx-cookie/Nearfield。包里带一份干净的默认 `Setup.ini`。
 
-游戏目录默认就是根目录旁边的 `.minecraft`，跟着文件夹走，拷到别的机器照样用；第一次启动会建好。想沿用官方启动器那套存档，去设置里手动改路径。首次去「联机」页勾一下协议、等组件就绪，其它功能开箱即用。
-
-桥没起来就双击 `nearfield/debug.bat`，把红字贴出来最省事。启动时那个 `127.0.0.1:29441` 是本机桥地址，外部解析服务读不到，报「资源解析服务请求失败」是正常的，不用管。当前 build `2026-11-29m`。
+第一次去「联机」页勾一下协议、等组件就绪，其它功能开箱即用。
 
 ## 更新
 
@@ -21,14 +19,10 @@
 - **提示**（默认）：先列版本、变更说明和将要动的文件，你点「更新」才下
 - **永不**：连检查请求都不发；想起来可以手动点「立即检查」
 
-只换真正变了的文件，**不整包覆盖**；`start.bat` 下次启动、还没起桥的时候才把文件换到位，
-正在跑的 `bridge.ps1` 不会被半路改坏。被换掉的会留一份副本，设置里能还原上一版。`Setup.ini`、聊天、配对凭据、收件箱一律不碰。
-
 三档备好后都会弹一次「重启以完成更新」：因为重启会关掉当前窗口，得让你点头。
 点「**立即重启**」，桥会自己退出、关掉旧窗口、重开一次 `start.bat`；也可以
-点「稍后手动重启」，自己关窗口再双击。弹窗底部三个按钮（稍后手动重启 / 取消 / 立即重启）。
-
-包里已经带一份 `update.json`，放在仓库根，默认更新源就指向它的 raw 地址。发新版时改里面的 `build`、`version`、`changelog`，再把变动文件的 sha1 和 size 重新算一遍填上；`path` 只允许 `nearfield/` 下的四个运行时文件，`start.bat` 不在清单里，它真变了只能手动覆盖。当前这份的 build 和包内文件一致，推上去后检查会回「已是最新」，不会再报连不上。
+点「稍后手动重启」，自己关窗口再双击。弹窗底部三个按钮（稍后手动重启 /
+取消 / 立即重启）
 
 ## 都能干点啥
 
@@ -52,24 +46,16 @@
 
 ## 仓库里有什么
 
-`nearfield/` 是全部运行时代码（`index.html` + `bridge.ps1` + `debug.bat`），根目录 `start.bat` 是入口；`nearfield/Launcher/Setup.ini` 是干净的默认配置，`Skins/` 是离线默认皮肤。根目录的 README、LICENSE、`.gitignore`、`.github/`、`update.json` 是给 GitHub 和自动更新看的。离线预览页、逐轮开发记录、验证脚本都是开发时自己用的，**不进包也不进仓库**。
-
-发布版 zip 带 README 和 LICENSE——MIT 要求随分发留一份许可文本，README 是给下载的人看怎么跑。`.gitignore`、`.github/`、issue 模板只对仓库有用，发 Release 时删掉就行，不影响运行。
+`nearfield/` 是全部运行时代码（`index.html` + `bridge.ps1` + `debug.bat`），外层 `start.bat` 是入口；`nearfield/Launcher/Setup.ini` 是默认配置，`Skins/` 是离线默认皮肤。离线预览页、逐轮开发记录、验证脚本都是开发时自己用的，**不进包也不进仓库**。
 
 ## 东西都放哪儿
 
-游戏本体、版本、模组、存档在根目录 `.minecraft/`；配置、聊天、配对凭据、任务、收件箱在 `nearfield/Launcher/`。全在本机，不上传也不进日志。聊天和传文件是直连、明文，口令每次现取不存盘，请只在可信局域网或自己组的虚拟网里用。
+游戏本体、版本、模组、存档在根目录 `.minecraft/`；配置、聊天、配对凭据、任务、收件箱全在 `nearfield/Launcher/`，不上传也不进日志：`Setup.ini`、`Chat.json`、`LinkPairs.json`、`Tasks.json`、`Inbox/` 这些。聊天和传文件是直连、明文，口令每次现取不存盘，请只在可信局域网或自己组的虚拟网里用。
 
 ## 注意事项
 
-CurseForge 官方通道的 `x-api-key` 由用户自填，**绝不预置、绝不随包分发**，官方条款也不让共享 key。国内默认走 MCIM 镜像，零 key 零注册；按它的文档，使用前要提交启动器 UA 和启动器信息（真正的报备登记得维护者自己去提交），而且镜像下载不计入模组作者收益，想支持作者就从官方下。
-
-参考 PCL-CE 界面思路，未复制其代码；它仓库里核心目录用自定义许可证、其余用 Apache-2.0，各走各的。本项目也不分发游戏本体或模组。
-
-桥的 C# / PowerShell 段以 `nearfield/debug.bat` 的红字输出为唯一裁判，沙盒里的模拟测试不能替代 Windows 实机运行。
+CurseForge 官方通道的 `x-api-key` 由用户自填，**绝不预置、绝不随包分发**，官方条款也不让共享 key。参考PCL-CE 界面思路，未复制其代码；它仓库里核心目录用自定义许可证、其余用 Apache-2.0，各走各的。本项目也不分发游戏本体或模组。
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)。想换协议：直接替换 `LICENSE` 这个文件，顺手把这一行的 MIT 改掉就行。
-
-https://github.com/wjx-cookie/Nearfield — wjx-cookie
+MIT，见 [LICENSE](LICENSE)。

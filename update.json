@@ -1,30 +1,34 @@
 {
-  "build": "2026-11-29m",
+  "build": "2026-11-29n",
   "version": "1.0.0",
   "minBuild": "2026-11-29l",
   "changelog": [
-    "根目录 .minecraft 默认",
-    "运行时目录改名 nearfield",
-    "修 CS0675 编译错误"
+    "真读参考实现源码后对齐模组列表：搜索/筛选/排序/多选/批量/文件夹/名称方案",
+    "模组行按 CE 补图标状态角标、标签、删除线、位置/详情/删除/开关",
+    "存档详情按 CE 收紧：只改作弊/难度/锁定，带 1.8 版本门控，补游戏时长与复制种子",
+    "修种子复制按钮被转义成文本、文件夹误标未识别",
+    "存档详情可写 level.dat（写前留快照 + 原文件备份）",
+    "回滚区嵌套进存档 bd 内；模组图标与启动器内详情面板",
+    "实例清单清理 / 加载器门控 / 空白图标黑块 / README 还原 / .gitattributes"
   ],
   "files": [
     {
       "path": "nearfield/index.html",
       "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/index.html",
-      "sha1": "742acab5c20860e45a69f4de1e418e272392bda2",
-      "size": 582625
+      "sha1": "a082bcf399ab14b0df7755ad4a5c9086162e6897",
+      "size": 622867
     },
     {
       "path": "nearfield/bridge.ps1",
       "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/bridge.ps1",
-      "sha1": "3091a462d672fba2a36f347a96f99c6c5978e726",
-      "size": 140357
+      "sha1": "93e694b2f7a02ed026b6f376c7a578bcd2dfb102",
+      "size": 150491
     },
     {
       "path": "nearfield/README.md",
       "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/README.md",
-      "sha1": "9e353b7bf13e9f488e10fff8bf04a3097210aa01",
-      "size": 5159
+      "sha1": "90a0c0e9be90a29c372411913f1c9c4cfb8f765f",
+      "size": 5069
     },
     {
       "path": "nearfield/debug.bat",
