@@ -1,15 +1,13 @@
 {
-  "build": "2026-11-29n",
+  "build": "2026-11-29r",
   "version": "1.0.0",
   "minBuild": "2026-11-29l",
   "changelog": [
-    "真读参考实现源码后对齐模组列表：搜索/筛选/排序/多选/批量/文件夹/名称方案",
-    "模组行按 CE 补图标状态角标、标签、删除线、位置/详情/删除/开关",
-    "存档详情按 CE 收紧：只改作弊/难度/锁定，带 1.8 版本门控，补游戏时长与复制种子",
-    "修种子复制按钮被转义成文本、文件夹误标未识别",
-    "存档详情可写 level.dat（写前留快照 + 原文件备份）",
-    "回滚区嵌套进存档 bd 内；模组图标与启动器内详情面板",
-    "实例清单清理 / 加载器门控 / 空白图标黑块 / README 还原 / .gitattributes"
+    "回退启动链路到已验证能启动的版本（file:// --app 立刻开窗）",
+    "不再等端口、不预检、不杀进程；旧桥请先从托盘退出",
+    "保留 Accept 受限标头修复（支持库下载）",
+    "mutex 占用与 debug.bat 的提示不再被误读成崩溃",
+    "存档详情可写 level.dat；模组列表按参考实现源码对齐；回滚嵌套进存档"
   ],
   "files": [
     {
@@ -21,8 +19,8 @@
     {
       "path": "nearfield/bridge.ps1",
       "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/bridge.ps1",
-      "sha1": "93e694b2f7a02ed026b6f376c7a578bcd2dfb102",
-      "size": 150491
+      "sha1": "c98665e82e0914d922591f25bb281b58d166bdef",
+      "size": 151778
     },
     {
       "path": "nearfield/README.md",
@@ -33,8 +31,8 @@
     {
       "path": "nearfield/debug.bat",
       "url": "https://raw.githubusercontent.com/wjx-cookie/Nearfield/main/nearfield/debug.bat",
-      "sha1": "6304a88614e9618d93fb72d1d96b80a635e39eef",
-      "size": 666
+      "sha1": "0b15a7797893a0664a10c77f06244141a037b64d",
+      "size": 839
     }
   ]
 }

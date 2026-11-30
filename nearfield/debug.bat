@@ -11,7 +11,10 @@ echo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0bridge.ps1" -Port 29441
 echo.
 echo ============================================
-echo  Bridge exited. Red text above is the reason.
+echo  Bridge exited. See the messages above.
+echo  "already running (mutex held)" is NOT a crash:
+echo  another Nearfield bridge still owns the global lock.
+echo  Rerun start.bat - it reuses or replaces it automatically.
 echo  Log also at bridge.log
 echo ============================================
 pause

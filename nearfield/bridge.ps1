@@ -1,6 +1,6 @@
 ﻿param([int]$Port = 29441)
 $ErrorActionPreference = 'Continue'
-$Build = '2026-11-29n'
+$Build = '2026-11-29r'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PortFile = Join-Path $Root 'port.txt'
 $LogFile = Join-Path $Root 'bridge.log'
@@ -122,7 +122,14 @@ try {
 # 单实例：内核 Mutex，随进程释放，不写注册表、不落 exe
 try {
     $mutex = [System.Threading.Mutex]::new($true, 'Global\LauncherWebBridge')
-    if (-not $mutex.WaitOne(0)) { W 'bridge already running (mutex held)'; exit 0 }
+    if (-not $mutex.WaitOne(0)) {
+        W 'bridge already running (mutex held)'
+        W 'This is NOT a crash: another Nearfield bridge owns the global single-instance lock.'
+        W 'It may belong to a different folder (e.g. a Release zip next to your repo).'
+        W 'Rerun start.bat - it reuses a matching bridge or replaces a stale one automatically.'
+        W 'To diagnose a fresh one, close the old bridge first (tray -> Exit local bridge).'
+        exit 0
+    }
 } catch {
     W ('mutex failed: ' + $_.Exception.Message)
 }
@@ -236,7 +243,13 @@ public static class RemoteHttp {
                     string hn = line.Substring(0, eq).Trim();
                     string hv = line.Substring(eq + 1).Trim();
                     if (hn.Length == 0 || hv.Length == 0) continue;
-                    try { req.Headers.Add(hn, hv); } catch { }
+                    // 同样把受限标头改成属性赋值；其余自定义头仍走 Headers.Add。
+                    try {
+                        if (hn.Equals("Accept", StringComparison.OrdinalIgnoreCase)) req.Accept = hv;
+                        else if (hn.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) req.ContentType = hv;
+                        else if (hn.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)) req.UserAgent = hv;
+                        else req.Headers.Add(hn, hv);
+                    } catch { }
                 }
             }
             req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
@@ -645,7 +658,11 @@ public static class DownloadManager {
                     req.ReadWriteTimeout = 30000;
                     req.KeepAlive = false;
                     req.UserAgent = string.IsNullOrEmpty(st.ua) ? "Nearfield/1.0 (+MCIM mirror client)" : st.ua;
-                    req.Headers.Add("Accept", "*/*");
+                    // Accept 是 .NET Framework 的受限标头：只能通过 HttpWebRequest.Accept
+                    // 属性赋值。用 Headers.Add 会在构造请求时抛 ArgumentException
+                    // （"必须使用适当的属性或方法修改 Accept 标头"），导致每个小文件
+                    // 下载在发请求前就失败，并被 Explain() 误标成 io: 本地读写失败。
+                    req.Accept = "*/*";
                     if (!string.IsNullOrEmpty(st.key)) { try { req.Headers.Add("x-api-key", st.key); } catch { } }
                     st.reqs.Add(req);
                     st.streamHash = null;
